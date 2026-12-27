@@ -42,7 +42,7 @@ if __name__ == "__main__":
     P = {n: f() for n, f in F.PRINT.items()}; mv = F.bought_moving()
     U = F.unit_parts(P, mv); U["worm"] = F.worm(); U["wormwheel"] = F.wormwheel()     # 실제 이 형상
     render([(U["worm"], COL["worm"], 1), (U["wormwheel"], "#d8b84a", 1)], OUT / "웜기어.png",
-           f"출력 웜기어 (모듈 {F.GEAR_M:.1f}, 1:{F.WHEEL_Z}, 축간 {F.CD:.0f})", elev=20, azim=-50, size=(7, 6))
+           f"출력 웜기어 (모듈 {F.GEAR_M:.1f}, 1:{F.GEAR_RATIO:g}, 축간 {F.CD:.0f})", elev=20, azim=-50, size=(7, 6))
     for old in ("덮개_조각.png",):                                  # 이전 3조각 덮개 그림 정리
         if (OUT / old).exists(): (OUT / old).unlink()
     inner = [(P["base"], COL["base"], 1)]

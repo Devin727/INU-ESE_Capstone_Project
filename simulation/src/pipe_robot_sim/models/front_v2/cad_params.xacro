@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
-<!-- 자동 생성: docs/강민수/cad/v2/urdf_export.py (2026-11-26). 직접 고치지 말고 CAD 를 고친 뒤 다시 만들 것.
+<!-- 자동 생성: docs/강민수/cad/v2/urdf_export.py (2026-12-27). 직접 고치지 말고 CAD 를 고친 뒤 다시 만들 것.
      단위 m, kg, rad. 좌표는 URDF (x 앞, z 위 = 유닛 0 바퀴 쪽). 질량·관성은 추정 (출력 부품 속 100 %, 나사·스프링·전선·보드 제외).
-     몸체 155 g, 유닛(슬라이더 + 모터) 117 g × 3, 바퀴 축 뭉치 35 g × 3, 합 612 g -->
+     몸체 155 g, 유닛(슬라이더 + 모터) 123 g × 3, 바퀴 축 뭉치 35 g × 3, 합 631 g -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:property name="cad_wheel_r" value="0.01905"/>   <!-- 바퀴 반지름 (Ø38.1) [도면] -->
   <xacro:property name="cad_wheel_w" value="0.02300"/>   <!-- 바퀴 폭 [도면] -->
@@ -28,8 +28,8 @@
   <xacro:property name="cad_motor_r" value="0.01250"/>   <!-- 모터 반지름 [도면] -->
   <xacro:property name="cad_motor_x0" value="-0.07250"/>   <!-- 모터 뒤끝 (엔코더) -->
   <xacro:property name="cad_motor_x1" value="-0.00950"/>   <!-- 모터 장착면 -->
-  <xacro:property name="cad_gear_ratio" value="16"/>   <!-- 웜 감속비 1:n -->
-  <xacro:property name="cad_mass_total" value="0.6117"/>   <!-- 몸체 + 유닛 3 + 바퀴 3 (kg, 추정) -->
+  <xacro:property name="cad_gear_ratio" value="8"/>   <!-- 웜 감속비 1:n (웜휠 잇수 / 웜 줄 수) -->
+  <xacro:property name="cad_mass_total" value="0.6310"/>   <!-- 몸체 + 유닛 3 + 바퀴 3 (kg, 추정) -->
   <xacro:macro name="cad_inertial_body">
     <inertial>
       <origin xyz="-0.031730 -0.000000 0.000000" rpy="0 0 0"/>
@@ -40,17 +40,17 @@
 
   <xacro:macro name="cad_inertial_unit">
     <inertial>
-      <origin xyz="-0.035347 0.022427 0.028643" rpy="0 0 0"/>
-      <mass value="0.11670"/>
-      <inertia ixx="1.5555e-05" ixy="1.0209e-06" ixz="-1.9862e-06" iyy="4.0522e-05" iyz="2.2886e-06" izz="4.5016e-05"/>
+      <origin xyz="-0.034359 0.022356 0.029086" rpy="0 0 0"/>
+      <mass value="0.12310"/>
+      <inertia ixx="1.6978e-05" ixy="8.5862e-07" ixz="-3.0244e-06" iyy="4.5034e-05" iyz="2.3979e-06" izz="4.9509e-05"/>
     </inertial>
   </xacro:macro>
 
   <xacro:macro name="cad_inertial_wheel">
     <inertial>
-      <origin xyz="0.000004 0.001198 -0.000004" rpy="0 0 0"/>
-      <mass value="0.03544"/>
-      <inertia ixx="6.0457e-06" ixy="-3.1620e-09" ixz="-3.2041e-10" iyy="5.1734e-06" iyz="4.4935e-10" izz="6.0455e-06"/>
+      <origin xyz="0.000004 0.001231 -0.000003" rpy="0 0 0"/>
+      <mass value="0.03548"/>
+      <inertia ixx="6.0822e-06" ixy="-3.5229e-09" ixz="-2.6631e-10" iyy="5.1734e-06" iyz="5.4398e-11" izz="6.0818e-06"/>
     </inertial>
   </xacro:macro>
 
