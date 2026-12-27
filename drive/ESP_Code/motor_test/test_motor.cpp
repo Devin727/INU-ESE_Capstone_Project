@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -13,7 +14,7 @@ namespace {
 constexpr int kMotorCount = 2;
 constexpr int kDefaultPwm = 20;
 constexpr int kDefaultDutyLimit = 100;
-constexpr double kMaxDurationSeconds = 2147483.0;
+constexpr double kMaxDurationSeconds = 30.0;
 constexpr uint32_t kEncoderReportIntervalMs = 500;
 
 struct MotorRun {
@@ -34,9 +35,10 @@ bool lineOverflow = false;
 void printHelp() {
     Serial.println("Enter: [M1|M2] <pwm_pct> <seconds> <duty_limit_pct> (default M1)");
     Serial.println("Defaults: pwm=0 uses 20%; duty_limit=0 uses 100%.");
-    Serial.println("Seconds=0 runs until STOP. Negative PWM reverses direction.");
+    Serial.println("Seconds: 0.001 to 30. Negative PWM reverses direction.");
     Serial.println("Duty limit caps PWM. Shaft torque is not measured.");
-    Serial.println("Commands: STOP, STATUS, ENC ON, ENC OFF, HELP");
+    Serial.println("Commands: STOP or S (both motors), STATUS, ENC ON, ENC OFF, HELP");
+    Serial.println("Invalid commands stop both motors.");
 }
 
 void resetEncoderReport(uint32_t now) {
@@ -61,15 +63,15 @@ void reportEncoders(uint32_t now) {
     lastEncoderReportMs = now;
 }
 
-void stopTest(uint32_t now) {
+void stopTest(uint32_t now, const char* reply = "OK STOP") {
     for (MotorRun& run : motorRuns) run.running = false;
     stopRobot(StopMode::Coast, now);
-    if (hardwareReady && !applyHardwareOutputs(now)) {
+    if (!hardwareReady || !applyHardwareOutputs(now)) {
         hardwareReady = false;
         Serial.println("ERR HARDWARE");
         return;
     }
-    Serial.println("OK STOP");
+    Serial.println(reply);
 }
 
 bool readPercent(const char* token, int minimum, int& value) {
@@ -86,7 +88,7 @@ bool readDuration(const char* token, uint32_t& milliseconds) {
     char* end = nullptr;
     const double seconds = std::strtod(token, &end);
     if (end == token || *end != '\0' || !std::isfinite(seconds) ||
-        seconds < 0.0 || seconds > kMaxDurationSeconds || (seconds > 0.0 && seconds < 0.001)) return false;
+        seconds < 0.001 || seconds > kMaxDurationSeconds) return false;
     milliseconds = static_cast<uint32_t>(std::lround(seconds * 1000.0));
     return true;
 }
@@ -94,11 +96,12 @@ bool readDuration(const char* token, uint32_t& milliseconds) {
 void handleLine(uint32_t now) {
     char* first = std::strtok(line, " \t");
     if (first == nullptr) return;
-    const char* second = std::strtok(nullptr, " \t");
-    if (second == nullptr && std::strcmp(first, "STOP") == 0) {
+    for (char* p = first; *p; ++p) *p = std::toupper(static_cast<unsigned char>(*p));
+    if (std::strcmp(first, "STOP") == 0 || std::strcmp(first, "S") == 0) {
         stopTest(now);
         return;
     }
+    const char* second = std::strtok(nullptr, " \t");
     if (second == nullptr && std::strcmp(first, "STATUS") == 0) {
         for (int id = 0; id < kMotorCount; ++id) {
             const MotorState* motor = getMotorState(id);
@@ -122,7 +125,7 @@ void handleLine(uint32_t now) {
     if (std::strcmp(first, "ENC") == 0) {
         if (second == nullptr || third != nullptr ||
             (std::strcmp(second, "ON") != 0 && std::strcmp(second, "OFF") != 0)) {
-            Serial.println("ERR enter ENC ON or ENC OFF");
+            stopTest(now, "ERR enter ENC ON or ENC OFF");
             return;
         }
         encoderMonitorEnabled = std::strcmp(second, "ON") == 0;
@@ -145,18 +148,18 @@ void handleLine(uint32_t now) {
     uint32_t requestedDuration = 0;
     if (std::strtok(nullptr, " \t") != nullptr || !readPercent(pwmToken, -100, pwm) ||
         !readDuration(second, requestedDuration) || !readPercent(third, 0, limit)) {
-        Serial.println("ERR enter PWM(-100..100), seconds(>=0), duty limit(0..100)");
+        stopTest(now, "ERR enter PWM(-100..100), seconds(0.001..30), duty limit(0..100)");
         return;
     }
     if (pwm == 0) pwm = kDefaultPwm;
     if (limit == 0) limit = kDefaultDutyLimit;
     const int target = std::clamp(pwm, -limit, limit);
     if (!hardwareReady || !setMotorPower(motorId, target)) {
-        Serial.println("ERR HARDWARE");
+        stopTest(now, "ERR HARDWARE");
         return;
     }
 
-    // This bench test stops on its own timer or STOP instead of the robot's heartbeat.
+    // Each channel has its own deadline even if the other channel keeps receiving commands.
     motorRuns[motorId] = {true, now, requestedDuration};
     Serial.printf("OK RUN motor=%d requested_pwm=%d target_pwm=%d duration_ms=%lu duty_limit=%d\n",
                   motorId + 1, pwm, target, static_cast<unsigned long>(requestedDuration), limit);
@@ -166,9 +169,7 @@ void readSerial() {
     for (unsigned remaining = sizeof(line); remaining > 0 && Serial.available() > 0; --remaining) {
         const char byte = static_cast<char>(Serial.read());
         if (byte == '\n' || byte == '\r') {
-            if (lineOverflow) {
-                Serial.println("ERR command too long");
-            } else if (lineLength != 0) {
+            if (!lineOverflow && lineLength != 0) {
                 line[lineLength] = '\0';
                 handleLine(millis());
             }
@@ -176,7 +177,10 @@ void readSerial() {
             lineOverflow = false;
         } else if (!lineOverflow) {
             if (lineLength < sizeof(line) - 1 && byte != '\0') line[lineLength++] = byte;
-            else lineOverflow = true;
+            else {
+                lineOverflow = true;
+                stopTest(millis(), "ERR command too long or invalid");
+            }
         }
     }
 }
@@ -212,19 +216,25 @@ void setup() {
 void loop() {
     readSerial();
     const uint32_t now = millis();
+    bool finished[kMotorCount] = {};
     for (int id = 0; id < kMotorCount; ++id) {
         MotorRun& run = motorRuns[id];
-        if (run.running && run.durationMs != 0 && now - run.startedMs >= run.durationMs) {
+        if (run.running && now - run.startedMs >= run.durationMs) {
             run.running = false;
             stopMotor(id, StopMode::Coast, now);
-            Serial.printf("OK DONE motor=%d\n", id + 1);
+            finished[id] = true;
         }
     }
     updateRobot(now);
-    if (hardwareReady && (!readHardwareEncoders(now) || !applyHardwareOutputs(now))) {
+    if (!hardwareReady) return;
+    if (!readHardwareEncoders(now) || !applyHardwareOutputs(now)) {
         hardwareReady = false;
         for (MotorRun& run : motorRuns) run.running = false;
         Serial.println("ERR HARDWARE");
+        return;
+    }
+    for (int id = 0; id < kMotorCount; ++id) {
+        if (finished[id]) Serial.printf("OK DONE motor=%d\n", id + 1);
     }
     reportEncoders(now);
 }
