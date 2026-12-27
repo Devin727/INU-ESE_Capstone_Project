@@ -96,7 +96,9 @@ bool readDuration(const char* token, uint32_t& milliseconds) {
 void handleLine(uint32_t now) {
     char* first = std::strtok(line, " \t");
     if (first == nullptr) return;
-    for (char* p = first; *p; ++p) *p = std::toupper(static_cast<unsigned char>(*p));
+    for (char* p = first; *p; ++p) {
+        *p = static_cast<char>(std::toupper(static_cast<unsigned char>(*p)));
+    }
     if (std::strcmp(first, "STOP") == 0 || std::strcmp(first, "S") == 0) {
         stopTest(now);
         return;
