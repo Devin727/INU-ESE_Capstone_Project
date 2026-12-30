@@ -33,7 +33,7 @@ if __name__ == "__main__":
     P = {n: f() for n, f in F.PRINT.items()}; B = F.bought_moving()
     sp = P["spacer"].union(P["spacer"].translate((0, 0, F.GUIDE_Z[1] - F.GUIDE_Z[0])))
     shapes = dict(base=P["base"], front_cap=P["front_cap"], cover=P["cover"], rods=F.rods_unit(), spacer=sp,
-                  slider=P["slider"], hub=P["hub"], wheel=B["wheel"], wormwheel=F.wormwheel(), worm=F.worm(), axle=B["axle"],
+                  slider=P["slider"], hub=P["hub"], wheel_spacer=P["wheel_spacer"], wheel=B["wheel"], wormwheel=F.wormwheel(), worm=F.worm(), axle=B["axle"],
                   bearingB=bearing(13, 15.5, 12.4, 13), bearingC=bearing(28, 30.5, 30.5, 31.1), bushing=B["bushing"],
                   motor=B["motor"], plug=B["plug"])
     parts = {}

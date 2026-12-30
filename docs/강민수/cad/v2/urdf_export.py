@@ -65,7 +65,7 @@ if __name__ == "__main__":
     assert abs(t[2][0, 0] - 6000 * (400 + 900) / 12) < 1 and np.allclose(t[1], (5, 10, 15)), t
     (MODEL / "meshes").mkdir(parents=True, exist_ok=True)
     mv = F.bought_moving(); r3 = lambda f: [F.rotz(f, 120 * k) for k in range(3)]
-    base, cap, cover, slider, hub = F.base(), F.front_cap(), F.cover(), F.slider(), F.hub()
+    base, cap, cover, slider, hub, wsp = F.base(), F.front_cap(), F.cover(), F.slider(), F.hub(), F.wheel_spacer()
     assert F.COVER_INFO["path_overlap_mm3"] == 0, F.COVER_INFO
     rods = r3(F.rods_unit())
     spacers = [F.rotz(F.spacer().translate((0, 0, gz - F.GUIDE_Z[0])), 120 * k) for k in range(3) for gz in F.GUIDE_Z]
@@ -73,11 +73,11 @@ if __name__ == "__main__":
                 cover=write_stl("cover", [cover]), slider=write_stl("slider", [slider]),
                 motor=write_stl("motor", [mv["motor"], mv["plug"], mv["worm"], mv["bearing"], mv["bushing"]]),
                 wheel=write_stl("wheel", [mv["wheel"]], shift=(0, -F.A0, 0)),
-                axle=write_stl("axle", [mv["axle"], hub, mv["wormwheel"]], shift=(0, -F.A0, 0)))
+                axle=write_stl("axle", [mv["axle"], hub, wsp, mv["wormwheel"]], shift=(0, -F.A0, 0)))
     body = combine([props(base, RHO_PLA), props(cap, RHO_PLA), props(cover, RHO_PLA)] + [props(r, RHO_STEEL) for r in rods])
     unit = combine([props(slider, RHO_PLA), props(mv["motor"], mass=M_MOTOR), props(F.worm(), RHO_PLA),
                     props(mv["bearing"], RHO_STEEL), props(mv["bushing"], RHO_STEEL)])
-    wheel = combine([props(mv["wheel"], mass=M_WHEEL), props(hub, RHO_PLA), props(F.wormwheel(), RHO_PLA), props(mv["axle"], RHO_STEEL)],
+    wheel = combine([props(mv["wheel"], mass=M_WHEEL), props(hub, RHO_PLA), props(wsp, RHO_PLA), props(F.wormwheel(), RHO_PLA), props(mv["axle"], RHO_STEEL)],
                     shift=(0, -F.A0, 0))
     total = body[0] + 3 * (unit[0] + wheel[0])
     mm = lambda v: f"{v / 1000:.5f}"

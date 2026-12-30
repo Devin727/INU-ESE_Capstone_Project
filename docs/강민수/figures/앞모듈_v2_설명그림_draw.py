@@ -18,7 +18,7 @@ import front_module_v2 as F
 OUT = HERE; PRE = "2026-11-23-앞모듈_v2_"
 W, H = 1800, 1120
 BG = "#F3F5F3"; INK = "#18372F"; MUTED = "#53675F"; RED = "#A33A2C"
-C = dict(slider="#4386BA", hub="#E1B14C", wheel="#2F5F93", wormwheel="#D7A63A", worm="#C9922A", axle="#596C7B", bearing="#C66643",
+C = dict(slider="#4386BA", hub="#E1B14C", wheel_spacer="#E1B14C", wheel="#2F5F93", wormwheel="#D7A63A", worm="#C9922A", axle="#596C7B", bearing="#C66643",
          bushing="#7A8B99", motor="#B9C1C8", plug="#8FB79A", base="#466E5E", front_cap="#6E8F82", cover="#C9D3CE", rods="#3A4447", spacer="#B68CB8")
 LIGHT = np.array([0.35, -0.55, 0.75]); LIGHT = LIGHT / np.linalg.norm(LIGHT)
 FOOT = "INU 캡스톤  |  앞 모듈 기구 v2  |  2026.11.23  |  설계 검토용 · 실물 출력·조립 전"
@@ -94,7 +94,7 @@ im.save(OUT / (PRE + "바퀴유닛.png")); unit_img = img
 
 # 3) 분해도
 OFF = dict(motor=(0, 0, -34), plug=(0, 0, -34), worm=(0, -24, 0), wormwheel=(0, 0, 26), bearing=(0, 20, 0), axle=(0, 36, 0),
-           wheel=(-30, 0, 0), hub=(-50, 0, 0), bushing=(-22, 0, 0))
+           wheel=(-30, 0, 0), hub=(-50, 0, 0), wheel_spacer=(-12, 0, 0), bushing=(-22, 0, 0))
 ex = [(n, p.translate(OFF.get(n, (0, 0, 0))), C[n], 1) for n, p in F.place(U, 0, 0).items()]
 ex += [("rods", rods.translate((0, -16, 0)), C["rods"], 1)] + [("spacer", s.translate((0, -16, 0)), C["spacer"], 1) for s in spacers]
 W2, H2 = 2000, 1320
@@ -103,7 +103,7 @@ text(d, 60, 36, "바퀴 유닛 · 3D 분해도 (v2)", 49, True)
 text(d, 62, 104, "front_module_v2.py의 실제 CAD 형상으로 렌더링  ·  부품 위치를 벌려 표시 · 벌린 간격은 설명용", 24, color=MUTED)
 img, pix = render(ex, size=(1060, 1060), view=(20, -50)); im.paste(img, (178, 155))
 labels = [("motor", "FIT0522 모터", "배관 길이 방향, 뒤에 엔코더"), ("slider", "슬라이더 (출력)", "지지판 B·C, 모터 고정판, 귀 일체"),
-          ("wheel", "옴니휠", "CAD에서는 원통 외형으로 표현"), ("hub", "허브 (출력)", "바퀴와 Ø4 mm 축 연결"),
+          ("wheel", "옴니휠", "CAD에서는 원통 외형으로 표현"), ("hub", "허브 (출력)", "바퀴의 볼트 머리에 걸려 축과 연결"),
           ("bearing", "684ZZ 베어링 2개", "지지판 B·C에서 바퀴 축 지지"), ("wormwheel", "웜휠 (출력, 16T)", "바퀴 축에 달리는 기어"),
           ("worm", "웜 (출력)", "모터 D축에 직접 끼움"), ("bushing", "LM4UU 볼부시 2개", "귀에 끼워 가이드봉을 탐"),
           ("rods", "가이드봉 · 스페이서", "기둥에 고정, 끝에 스토퍼")]
@@ -149,7 +149,7 @@ box(880, y1, 1680, y1 + 215, "주의", [("실물 출력·조립·주행 시험�
 xr = 1720
 box(xr, 185, W3 - 60, 585, "크기와 구성", [f"삼각 외피 최대 반지름 {F.TRI_RV:.0f} mm  ·  길이 {F.Z_FRONT - F.Z_REAR:.1f} mm", "옴니휠 Ø38.1 mm ×3 (Nexus 14166)",
     "모터 FIT0522 ×3 (6 V, 100 rpm, 엔코더)", f"가이드봉 Ø4 × {F.ROD_TOP - F.ROD_Y0:.1f} mm ×6", "바퀴 축 베어링 684ZZ ×6",
-    "출력 부품: 슬라이더·허브·웜·웜휠 ×3,", "  스페이서 ×6, 기둥(뒷판 일체), 앞판, 덮개", "앞 모듈 무게 약 0.5 kg [추정]"])
+    "출력 부품: 슬라이더·허브·바퀴 스페이서·웜·웜휠 ×3,", "  스페이서 ×6, 기둥(뒷판 일체), 앞판, 덮개", "앞 모듈 무게 약 0.5 kg [추정]"])
 box(xr, 610, W3 - 60, 1010, "계산 결과", [("○ 부품 간섭 없음 (행정 6위치, 유닛 쌍 36조합)", GREEN), ("○ 내경 120 엘보 통과 (두 모델)", GREEN),
     ("○ 누르는 힘: 수직 등반 필요값(5~8 N) 범위", GREEN), ("○ 모터 토크 여유 큼", GREEN), ("× 내경 100 엘보 불통과 → 직관만", RED),
     ("△ 모터 전원 6 V 2.7 A는 빠듯함", "#9C650D"), "정적 계산이며 실물 엘보 시험 필요"])

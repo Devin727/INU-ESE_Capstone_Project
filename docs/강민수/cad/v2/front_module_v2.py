@@ -41,6 +41,11 @@ D_SOLID = (C202_LMIN + EAR_OFF + SEAT_Y + SPACER) - A0        # 스프링 한계
 D_MIN, D_MAX = -12.0, 3.0                                     # 기구 행정 (내경 100 -2 ~ 이음부 +1)
 D_JOINT = 61.9 - WR - A0                                      # 내경 123.8 이음부 1.9
 D_CHECK = (D_MIN, -10.0, D_SOLID, 0.0, D_JOINT, D_MAX)
+WHEEL_PLATE = 8.0                                             # 옴니휠 알루미늄 판 바깥면 (폭 가운데에서). 롤러(11.5)보다 3.5 안쪽 [제조사 STEP]
+BOLT_PCD_R, BOLT_R, BOLT_H = 6.0, 1.9, 2.0                    # 바퀴에 원래 끼워져 있는 M2 렌치볼트 4개: 머리 Ø3.8 × 2 [일반 규격, 실측 전]
+NUT_R, NUT_H = 2.31, 3.0                                      # 반대쪽 M2 너트: 모서리 지름 4.62, 높이 3 [제조사 STEP]
+HUB_R, HUB_SLOT_R, HUB_SLOT_X = 7.5, 2.1, 11.6                # 허브 바퀴 쪽 반지름(롤러 안쪽에 들어감), 볼트 머리 홈 반폭, 홈 바닥 위치
+WSP_R, WSP_R2, WSP_GAP = 3.5, 2.6, 0.1                        # 바퀴 스페이서 바깥 반지름, 베어링 안쪽 고리에 닿는 끝 반지름, 틈
 AXLE_X1 = 32.0                                                # 바퀴 축 끝 = 지지판 C 바깥면 (x -19.5 ~ 32, 길이 51.5)
 COV_RI_IN = 35.0                                              # 원통 덮개 안쪽 보강: 부품이 지나지 않는 곳은 반지름 35까지 채움 (두께 4)
 TRI_PSI = 72.0                                                # 삼각 외피 평면의 법선 각 (deg). 유닛 0 바퀴 방향 = 90°, 그 모터 쪽 = 0° 방향
@@ -163,11 +168,17 @@ def wormwheel_local():
 def worm(): return worm_local().translate((MX, MY, 0))
 def wormwheel(): return wormwheel_local().rotate((0, 0, 0), (0, 1, 0), 90).rotate((0, 0, 0), (1, 0, 0), WHEEL_PHASE).translate((MX, A0, 0))
 
-def hub():   # v1과 같은 형상 (M2×4 PCD 12, M3 멈춤나사)
-    h = cylx(9, -14.5, -11.5, A0, 0).union(cylx(5, -19.5, -14.5, A0, 0)).cut(cylx(2.05, -20, -11, A0, 0))
-    for i in range(4):
-        a = math.radians(45 + 90 * i); h = h.cut(cylx(1.1, -15, -11, A0 + 6 * math.cos(a), 6 * math.sin(a)))
+def hub():
+    """바퀴 판에 닿고, 홈 4개가 바퀴의 M2 볼트 머리에 걸려 회전을 전한다 (추가 나사 없음). 축에는 M3 멈춤나사.
+    2026-12-30 이전 형상(Ø18 플랜지 + M2 4개)은 바퀴의 구멍에 이미 볼트가 있고 판이 3.5 안쪽에 있어서 고정할 수 없었다."""
+    h = cylx(HUB_R, -14.5, -WHEEL_PLATE, A0, 0).union(cylx(5, -19.5, -14.5, A0, 0)).cut(cylx(2.05, -20, -7, A0, 0))
+    slot = cylx(HUB_SLOT_R, -HUB_SLOT_X, -7, A0 + BOLT_PCD_R, 0).union(box(-HUB_SLOT_X, -7, A0 + BOLT_PCD_R, A0 + 12, -HUB_SLOT_R, HUB_SLOT_R))
+    for i in range(4): h = h.cut(slot.rotate((0, A0, 0), (1, A0, 0), 90 * i))
     return h.cut(cyly(1.3, A0, A0 + 6, -17, 0))
+def wheel_spacer():
+    """바퀴 가운데(x 8)와 베어링 B 안쪽 고리(x 13) 사이 링. 바퀴가 허브에서 빠지지 않게 막는다. 너트에 닿지 않는 굵기."""
+    x1 = PLATE_B[0] - WSP_GAP
+    return cylx(WSP_R, WHEEL_PLATE, x1 - 0.7, A0, 0).union(cylx(WSP_R2, x1 - 0.7, x1, A0, 0)).cut(cylx(2.05, WHEEL_PLATE - 1, x1 + 1, A0, 0))
 def spacer(): return cyly(3.25, SEAT_Y, SEAT_Y + SPACER, 0, GUIDE_Z[0]).cut(cyly(2.15, SEAT_Y - 1, SEAT_Y + SPACER + 1, 0, GUIDE_Z[0]))
 
 # ---------------- 구매품 (움직이는 것) ----------------
@@ -175,6 +186,14 @@ def fit0522():
     m = cylz(12.5, Z_GB, M_FACE, MX, MY).union(cylz(12.2, Z_CAN, Z_GB, MX, MY)).union(cylz(7, Z_ENC, Z_CAN, MX, MY))
     m = m.union(cylz(3.5, M_FACE, M_FACE + 2.5, MX, MY)).union(cylz(2, M_FACE + 2.5, M_FACE + 14.5, MX, MY).cut(box(MX + 1.5, MX + 3, MY - 3, MY + 3, M_FACE + 4.5, M_FACE + 15)))
     return m
+def omni_wheel():
+    """옴니휠: 롤러는 원통 외형으로 두고, 양옆의 들어간 자리(반지름 8, 깊이 3.5)와 볼트 머리·너트를 넣는다."""
+    w = cylx(WR, -WW / 2, WW / 2, A0, 0)
+    for x0, x1 in ((-WW / 2 - 1, -WHEEL_PLATE), (WHEEL_PLATE, WW / 2 + 1)): w = w.cut(cylx(8.0, x0, x1, A0, 0))
+    for i in range(4):
+        y, z = A0 + BOLT_PCD_R * math.cos(math.pi / 2 * i), BOLT_PCD_R * math.sin(math.pi / 2 * i)
+        w = w.union(cylx(BOLT_R, -WHEEL_PLATE - BOLT_H, -WHEEL_PLATE + 1, y, z)).union(cylx(NUT_R, WHEEL_PLATE - 1, WHEEL_PLATE + NUT_H, y, z))
+    return w
 def bought_moving():
     b = None
     for x0 in (PLATE_B[0], PLATE_C[0]):                                                  # 684ZZ ×2 (플랜지 없음)
@@ -183,10 +202,11 @@ def bought_moving():
     for gz in GUIDE_Z:
         r = cyly(4.0, E0, E0 + EAR_H, 0, gz).cut(cyly(2, E0 - 1, E0 + EAR_H + 1, 0, gz)); bush = r if bush is None else bush.union(r)
     # 웜·웜휠은 간섭 검사에서 이끝 원통(외곽)으로 본다. 실제 이 형상은 worm(), wormwheel()
-    return dict(wheel=cylx(WR, -WW / 2, WW / 2, A0, 0), wormwheel=cylx(WHEEL_RA, MX - WHEEL_B / 2, MX + WHEEL_B / 2, A0, 0),
+    return dict(wheel=omni_wheel(), wormwheel=cylx(WHEEL_RA, MX - WHEEL_B / 2, MX + WHEEL_B / 2, A0, 0),
                 worm=cylz(WORM_RA, -WORM_L / 2, WORM_L / 2, MX, MY),
                 axle=cylx(2, -19.5, AXLE_X1, A0, 0), bearing=b, bushing=bush, motor=fit0522(), plug=cylz(7, Z_ENC - PLUG, Z_ENC, MX, MY))
 def cutter_prims():
+    # 허브는 2026-12-30 이전 외형(Ø18)으로 둔다. 새 허브는 그 안에 들어가므로 덮개 창은 바뀌지 않는다.
     return slider_prims() + [("cylx", WR, -WW / 2, WW / 2, A0, 0), ("cylx", 9, -14.5, -11.5, A0, 0), ("cylx", 5, -19.5, -14.5, A0, 0),
             ("cylx", WHEEL_RA, MX - WHEEL_B / 2, MX + WHEEL_B / 2, A0, 0), ("cylz", WORM_RA, -WORM_L / 2, WORM_L / 2, MX, MY), ("cylx", 2, -19.5, AXLE_X1, A0, 0),
             ("cylz", 12.5, Z_GB, M_FACE, MX, MY), ("cylz", 12.2, Z_CAN, Z_GB, MX, MY), ("cylz", 7, Z_ENC - PLUG, Z_CAN, MX, MY)]
@@ -278,8 +298,8 @@ def cover_round():
     return cov
 def cover_parts(): return [cover()]        # 그림 스크립트용
 
-PRINT = dict(slider=slider, hub=hub, spacer=spacer, base=base, front_cap=front_cap, cover=cover, worm=worm_local, wormwheel=wormwheel_local)
-QTY = dict(slider=3, hub=3, spacer=6, base=1, front_cap=1, cover=1, worm=3, wormwheel=3)
+PRINT = dict(slider=slider, hub=hub, wheel_spacer=wheel_spacer, spacer=spacer, base=base, front_cap=front_cap, cover=cover, worm=worm_local, wormwheel=wormwheel_local)
+QTY = dict(slider=3, hub=3, wheel_spacer=3, spacer=6, base=1, front_cap=1, cover=1, worm=3, wormwheel=3)
 def gear_mesh_overlap(n=12):
     """실제 이 형상끼리 겹치는 부피(mm3). 웜을 한 바퀴(n 등분) 돌리며 웜휠을 감속비만큼 같이 돌렸을 때의 최댓값과,
     웜휠을 반 피치 어긋나게 놓았을 때의 겹침(비교용: 이가 서로 사이에 들어가 있다는 확인)."""
@@ -295,7 +315,7 @@ def vol(a, b):
     if A.xmax <= B.xmin or B.xmax <= A.xmin or A.ymax <= B.ymin or B.ymax <= A.ymin or A.zmax <= B.zmin or B.zmax <= A.zmin: return 0.0
     return sum(s.Volume() for s in a.intersect(b).solids().vals())
 def unit_parts(P, mv):
-    return dict(slider=P["slider"], hub=P["hub"], **mv)
+    return dict(slider=P["slider"], hub=P["hub"], wheel_spacer=P["wheel_spacer"], **mv)
 def place(parts, k, d): return {n: rotz(p.translate((0, d, 0)), 120 * k) for n, p in parts.items()}
 OK_PAIRS = [{"axle", "wheel"}, {"axle", "hub"}, {"axle", "wormwheel"}, {"axle", "bearing"}, {"worm", "motor"}, {"worm", "wormwheel"},
             {"bushing", "slider"}, {"motor", "plug"}]
@@ -349,7 +369,7 @@ if __name__ == "__main__":
     cq.exporters.export(cr, str(OUT / "stl" / "cover_round.stl"), tolerance=0.02, angularTolerance=0.15)
     cq.exporters.export(cr, str(OUT / "step" / "cover_round.step"))
     asm = cq.Assembly(name="front_module_v2")
-    col = dict(slider="lightskyblue", hub="khaki", wheel="royalblue", wormwheel="goldenrod", worm="goldenrod", axle="gray40", bearing="gray50",
+    col = dict(slider="lightskyblue", hub="khaki", wheel_spacer="khaki", wheel="royalblue", wormwheel="goldenrod", worm="goldenrod", axle="gray40", bearing="gray50",
                bushing="gray60", motor="gray70", plug="green", base="slategray", front_cap="gray80", petal="gray85", rods="gray30", spacer="plum")
     asm.add(P["base"], name="base", color=cq.Color(col["base"])); asm.add(P["front_cap"], name="front_cap", color=cq.Color(col["front_cap"]))
     asm.add(P["cover"], name="cover", color=cq.Color(col["petal"]))

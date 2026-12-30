@@ -120,12 +120,13 @@ const PARTS = {
   axle:     {name:"바퀴 축", src:"구매", color:"#596c7b", role:"Ø4 샤프트. 웜휠, 허브, 바퀴가 이 축과 함께 돈다."},
   bearingB: {name:"베어링 684ZZ (바퀴 쪽)", src:"구매", color:"#c66643", role:"안지름 4, 바깥지름 9, 폭 4 mm. 지지판 B에서 바퀴 축을 받친다."},
   bearingC: {name:"베어링 684ZZ (바깥쪽)", src:"구매", color:"#c66643", role:"지지판 C에서 바퀴 축을 받친다. 두 베어링 사이에 웜휠이 있다."},
-  hub:      {name:"허브", src:"출력", color:"#e1b14c", role:"옴니휠과 바퀴 축을 잇는 부품. 바퀴에는 M2 볼트 4개, 축에는 멈춤나사로 고정한다."},
+  hub:      {name:"허브", src:"출력", color:"#e1b14c", role:"옴니휠과 바퀴 축을 잇는 부품. 홈 4개가 바퀴의 볼트 머리에 걸려 회전을 전하고, 축에는 멈춤나사로 고정한다."},
+  wheel_spacer:{name:"바퀴 스페이서", src:"출력", color:"#e1b14c", role:"바퀴와 베어링 사이에 끼우는 작은 링. 바퀴가 허브에서 빠지지 않게 막는다."},
   wheel:    {name:"옴니휠", src:"구매", color:"#2f5f93", role:"Nexus 14166, 지름 38.1 mm. 배관 벽에 닿아 구르는 바퀴. 그림은 원통 외형이다."},
   bushing:  {name:"볼부시 LM4UU", src:"구매", color:"#7a8b99", role:"리니어 볼부시(4×8×12). 슬라이더 귀에 끼워 가이드봉을 매끄럽게 탄다."}
 };
 const OFF = {motor:[0,0,-48], plug:[0,0,-48], worm:[0,0,30], wormwheel:[0,34,0], bearingB:[-14,0,0], bearingC:[18,0,0],
-             axle:[66,0,0], wheel:[-42,0,0], hub:[-66,0,0], bushing:[0,24,0], slider:[0,0,0]};
+             axle:[66,0,0], wheel:[-42,0,0], hub:[-66,0,0], wheel_spacer:[-24,0,0], bushing:[0,24,0], slider:[0,0,0]};
 const UNIT_OUT = 46, COVER_OUT = 150, CAP_OUT = 185;
 const STEPS = [
   {t:"전체 모습", e:0, solo:false, pipe:false, cam:[330,0,0,-30], text:"바퀴 3개가 120° 간격으로 달린 마디다. 덮개는 삼각 외피이고 최대 반지름 "+K.coverR+" mm, 길이 "+K.length.toFixed(1)+" mm. 바퀴와 모터는 외피의 창으로 나온다."},

@@ -2,7 +2,7 @@ front_v2 모델 검사: xacro 를 URDF 로 풀어 값 확인 (Gazebo 실행 아�
 == 배관 내경 100.8 mm ==
   확인 루트 링크 ['base_link'], 링크 8개, 관절 7개
   확인 메시 파일 15개 모두 있음
-  확인 관성 값 정상 (양수, 삼각 부등식). 질량 합 631 g [추정]
+  확인 관성 값 정상 (양수, 삼각 부등식). 질량 합 632 g [추정]
   확인 robot.yaml wheel_joints ['u0_wheel_joint', 'u1_wheel_joint', 'u2_wheel_joint']: 연속 관절 + ApplyJointForce
   확인 JointStatePublisher, OdometryPublisher, IMU 센서 있음
   확인 유닛 0: 바퀴 중심 반지름 29.72 mm, 방향 위에서 0°
@@ -24,7 +24,7 @@ front_v2 모델 검사: xacro 를 URDF 로 풀어 값 확인 (Gazebo 실행 아�
 == 배관 내경 120.0 mm ==
   확인 루트 링크 ['base_link'], 링크 8개, 관절 7개
   확인 메시 파일 16개 모두 있음
-  확인 관성 값 정상 (양수, 삼각 부등식). 질량 합 631 g [추정]
+  확인 관성 값 정상 (양수, 삼각 부등식). 질량 합 632 g [추정]
   확인 robot.yaml wheel_joints ['u0_wheel_joint', 'u1_wheel_joint', 'u2_wheel_joint']: 연속 관절 + ApplyJointForce
   확인 JointStatePublisher, OdometryPublisher, IMU 센서 있음
   확인 유닛 0: 바퀴 중심 반지름 39.54 mm, 방향 위에서 0°
@@ -47,7 +47,7 @@ front_v2 모델 검사: xacro 를 URDF 로 풀어 값 확인 (Gazebo 실행 아�
 == 배관 내경 120.0 mm ==
   확인 루트 링크 ['base_link'], 링크 8개, 관절 7개
   확인 메시 파일 16개 모두 있음
-  확인 관성 값 정상 (양수, 삼각 부등식). 질량 합 631 g [추정]
+  확인 관성 값 정상 (양수, 삼각 부등식). 질량 합 632 g [추정]
   확인 robot.yaml wheel_joints ['u0_wheel_joint', 'u1_wheel_joint', 'u2_wheel_joint']: 연속 관절 + ApplyJointForce
   확인 JointStatePublisher, OdometryPublisher, IMU 센서 있음
   확인 유닛 0: 바퀴 중심 반지름 40.65 mm, 방향 위에서 0°
@@ -70,7 +70,7 @@ front_v2 모델 검사: xacro 를 URDF 로 풀어 값 확인 (Gazebo 실행 아�
 == 배관 내경 100.8 mm ==
   확인 루트 링크 ['base_link'], 링크 11개, 관절 10개
   확인 메시 파일 15개 모두 있음
-  확인 관성 값 정상 (양수, 삼각 부등식). 질량 합 634 g [추정]
+  확인 관성 값 정상 (양수, 삼각 부등식). 질량 합 635 g [추정]
   확인 robot.yaml wheel_joints ['u0_wheel_joint', 'u1_wheel_joint', 'u2_wheel_joint']: 연속 관절 + ApplyJointForce
   확인 JointStatePublisher, OdometryPublisher, IMU 센서 있음
   확인 유닛 0: 바퀴 중심 반지름 29.72 mm, 방향 위에서 0°
@@ -94,7 +94,7 @@ front_v2 모델 검사: xacro 를 URDF 로 풀어 값 확인 (Gazebo 실행 아�
 == 배관 내경 120.0 mm ==
   확인 루트 링크 ['base_link'], 링크 11개, 관절 10개
   확인 메시 파일 16개 모두 있음
-  확인 관성 값 정상 (양수, 삼각 부등식). 질량 합 634 g [추정]
+  확인 관성 값 정상 (양수, 삼각 부등식). 질량 합 635 g [추정]
   확인 robot.yaml wheel_joints ['u0_wheel_joint', 'u1_wheel_joint', 'u2_wheel_joint']: 연속 관절 + ApplyJointForce
   확인 JointStatePublisher, OdometryPublisher, IMU 센서 있음
   확인 유닛 0: 바퀴 중심 반지름 39.54 mm, 방향 위에서 0°

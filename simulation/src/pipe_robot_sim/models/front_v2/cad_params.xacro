@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
-<!-- 자동 생성: docs/강민수/cad/v2/urdf_export.py (2026-12-27). 직접 고치지 말고 CAD 를 고친 뒤 다시 만들 것.
+<!-- 자동 생성: docs/강민수/cad/v2/urdf_export.py (2026-12-30). 직접 고치지 말고 CAD 를 고친 뒤 다시 만들 것.
      단위 m, kg, rad. 좌표는 URDF (x 앞, z 위 = 유닛 0 바퀴 쪽). 질량·관성은 추정 (출력 부품 속 100 %, 나사·스프링·전선·보드 제외).
-     몸체 155 g, 유닛(슬라이더 + 모터) 123 g × 3, 바퀴 축 뭉치 35 g × 3, 합 631 g -->
+     몸체 155 g, 유닛(슬라이더 + 모터) 123 g × 3, 바퀴 축 뭉치 36 g × 3, 합 632 g -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:property name="cad_wheel_r" value="0.01905"/>   <!-- 바퀴 반지름 (Ø38.1) [도면] -->
   <xacro:property name="cad_wheel_w" value="0.02300"/>   <!-- 바퀴 폭 [도면] -->
@@ -29,7 +29,7 @@
   <xacro:property name="cad_motor_x0" value="-0.07250"/>   <!-- 모터 뒤끝 (엔코더) -->
   <xacro:property name="cad_motor_x1" value="-0.00950"/>   <!-- 모터 장착면 -->
   <xacro:property name="cad_gear_ratio" value="8"/>   <!-- 웜 감속비 1:n (웜휠 잇수 / 웜 줄 수) -->
-  <xacro:property name="cad_mass_total" value="0.6310"/>   <!-- 몸체 + 유닛 3 + 바퀴 3 (kg, 추정) -->
+  <xacro:property name="cad_mass_total" value="0.6322"/>   <!-- 몸체 + 유닛 3 + 바퀴 3 (kg, 추정) -->
   <xacro:macro name="cad_inertial_body">
     <inertial>
       <origin xyz="-0.031730 -0.000000 0.000000" rpy="0 0 0"/>
@@ -48,9 +48,9 @@
 
   <xacro:macro name="cad_inertial_wheel">
     <inertial>
-      <origin xyz="0.000004 0.001231 -0.000003" rpy="0 0 0"/>
-      <mass value="0.03548"/>
-      <inertia ixx="6.0822e-06" ixy="-3.5229e-09" ixz="-2.6631e-10" iyy="5.1734e-06" iyz="5.4398e-11" izz="6.0818e-06"/>
+      <origin xyz="0.000004 0.001244 -0.000003" rpy="0 0 0"/>
+      <mass value="0.03587"/>
+      <inertia ixx="6.1268e-06" ixy="-3.5211e-09" ixz="-2.6631e-10" iyy="5.3589e-06" iyz="5.2905e-11" izz="6.1264e-06"/>
     </inertial>
   </xacro:macro>
 

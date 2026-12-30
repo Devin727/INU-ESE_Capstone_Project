@@ -15,7 +15,7 @@ for f in ("C:/Windows/Fonts/malgun.ttf", "/usr/share/fonts/opentype/noto/NotoSan
     except Exception: pass
 OUT = pathlib.Path(__file__).resolve().parent / "preview"; OUT.mkdir(exist_ok=True)
 LIGHT = np.array([0.35, -0.55, 0.75]); LIGHT = LIGHT / np.linalg.norm(LIGHT)
-COL = dict(slider="#7fb3e6", hub="#e2d6a8", wheel="#3f6fb5", wormwheel="#c9a227", worm="#c9a227", axle="#555555", bearing="#888888",
+COL = dict(slider="#7fb3e6", hub="#e2d6a8", wheel_spacer="#e2d6a8", wheel="#3f6fb5", wormwheel="#c9a227", worm="#c9a227", axle="#555555", bearing="#888888",
            bushing="#999999", motor="#b9c0c9", plug="#8fd19e", base="#6d7785", front_cap="#a9b1bb", petal="#d0d5db", rods="#333333", spacer="#c8a2c8")
 
 def tris(wp, tol=0.25):

@@ -78,7 +78,7 @@ if __name__ == "__main__":
     ax.legend(loc="upper center", bbox_to_anchor=(.5, .0), fontsize=11, frameon=False)
     # ③ 3D
     P = {n: f() for n, f in F.PRINT.items()}; mv = F.bought_moving(); U = F.unit_parts(P, mv); tri = P["cover"]; rnd = F.cover_round()
-    col = dict(slider="#7fb3e6", hub="#e2d6a8", wheel="#3f6fb5", wormwheel="#c9a227", worm="#c9a227", axle="#555555", bearing="#888888", bushing="#999999", motor="#b9c0c9", plug="#8fd19e")
+    col = dict(slider="#7fb3e6", hub="#e2d6a8", wheel_spacer="#e2d6a8", wheel="#3f6fb5", wormwheel="#c9a227", worm="#c9a227", axle="#555555", bearing="#888888", bushing="#999999", motor="#b9c0c9", plug="#8fd19e")
     def assembly(cover, color):
         items = [(P["base"], "#6d7785", 1), (P["front_cap"], "#a9b1bb", 1), (cover, color, 1)]
         for k in range(3):
