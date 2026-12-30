@@ -29,7 +29,7 @@ def screw(x): return F.cylz(1.5, -13.2, -8.2, x, F.MY).union(F.cylz(2.75, -8.2, 
 
 if __name__ == "__main__":
     P, B, sp = F.PRINT, F.bought_moving(), F.spacer()
-    shapes = dict(base=P["base"](), cap=P["front_cap"](), cover=P["cover"](), slider=P["slider"](), hub=P["hub"](), wheel=B["wheel"],
+    shapes = dict(base=P["base"](), cap=P["front_cap"](), cover=P["cover"](), slider=P["slider"](), hub=P["hub"](), wspacer=P["wheel_spacer"](), wheel=B["wheel"],
                   wormwheel=F.wormwheel(), worm=F.worm(), axle=B["axle"], brgB=bearing(F.PLATE_B[0]), brgC=bearing(F.PLATE_C[0]),
                   bush=B["bushing"], motor=B["motor"], rods=pair(lambda z: F.cyly(2, F.ROD_Y0, F.ROD_TOP, 0, z)),
                   stop=pair(lambda z: F.cyly(3.5, F.ROD_TOP - 2, F.ROD_TOP, 0, z).cut(F.cyly(2, F.ROD_TOP - 3, F.ROD_TOP + 1, 0, z))),
