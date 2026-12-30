@@ -84,6 +84,13 @@ td:first-child{font-weight:600}
   <table class="stack"><thead><tr><th>부품</th><th>1개 시험</th><th>전체</th><th>메모</th></tr></thead><tbody id="bom"></tbody></table>
 </div></section>
 
+<section class="band" style="padding-top:0"><div>
+  <h2 id="screws">나사는 여기에 씁니다</h2>
+  <p class="lead">한 모듈에 M3 15개, M2 11개입니다. 규격마다 2~3개씩 여분을 둡니다. 길이는 CAD 두께로 계산한 값이고 실물로 끼워 보지는 않았습니다.</p>
+  <table class="stack"><thead><tr><th>나사</th><th>쓰는 곳</th><th>개수</th><th>단계</th><th>고를 때와 조일 때</th></tr></thead><tbody id="scr"></tbody></table>
+  <p class="lead" style="margin-top:22px">출력물의 나사 구멍에는 나사산이 없습니다. M3 탭이나 M2 탭으로 나사산을 내거나, 나사를 곧게 세워 천천히 돌려 넣습니다. 플라스틱 나사산은 세게 조이면 뭉개집니다.</p>
+</div></section>
+
 <section class="band y"><div>
   <h2>시작 전에 지킬 것</h2>
   <div class="two" style="margin-top:22px">
@@ -98,10 +105,10 @@ td:first-child{font-weight:600}
   <div><h2>재서 적어 둘 것</h2><p class="lead">CAD에서 가정으로 둔 값입니다. 다르면 나머지 2개를 뽑기 전에 모델을 고쳐야 합니다.</p>
     <ul><li>모터 앞면 M3 나사 간격. 긴 구멍은 16~18 mm까지 맞습니다.</li><li>모터 뒤 플러그와 전선이 차지하는 길이. 10 mm로 가정했습니다.</li><li>LM4UU 바깥지름. 구멍은 8.1 mm입니다.</li><li>C202 스프링 안지름. 4 mm 봉이 지나가야 합니다.</li><li>베어링 자리. 구멍은 9.1 mm입니다.</li></ul></div>
   <div><h2>아직 정하지 않은 것</h2><p class="lead">조립하면서 같이 정하면 됩니다.</p>
-    <ul><li>가이드봉 끝 스토퍼. 두께 2 mm 이하여야 합니다. 출력한 캡이나 Ø4용 푸시너트가 후보입니다.</li><li>뒤 마디와 잇는 관절 모양.</li><li>거리 센서(ToF)를 붙일 자리.</li><li>두 줄 웜이 정지했을 때 바퀴를 붙잡는지. 계산으로는 경계선이라 실물로 봐야 합니다.</li></ul></div>
+    <ul><li>가이드봉 끝 스토퍼. 두께 2 mm 이하여야 합니다. Ø4 축용 푸시너트(SPN-4)와 출력한 캡 접착이 후보입니다.</li><li>뒤 마디와 잇는 관절 모양.</li><li>거리 센서(ToF)를 붙일 자리.</li><li>두 줄 웜이 정지했을 때 바퀴를 붙잡는지. 계산으로는 경계선이라 실물로 봐야 합니다.</li></ul></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div id="foot"><p>앞 모듈 CAD v2, 2026-12-27 형상(684ZZ 베어링, 두 줄 웜 1:8, 배관 안지름 120 mm 설정) 기준입니다. 옴니휠, 모터, 스프링, 나사는 단순하게 그렸고 스토퍼 모양은 예시입니다. 조립 순서는 CAD로 정한 제안입니다. 단계 완료 표시는 각자 쓰는 브라우저에만 저장됩니다.</p></div></section>
+<section class="band" style="padding-top:0"><div id="foot"><p>앞 모듈 CAD v2, 2026-12-30 형상(684ZZ 베어링, 두 줄 웜 1:8, 배관 안지름 120 mm 설정) 기준입니다. 옴니휠, 모터, 스프링, 나사는 단순하게 그렸고 스토퍼 모양은 예시입니다. 조립 순서는 CAD로 정한 제안입니다. 단계 완료 표시는 각자 쓰는 브라우저에만 저장됩니다.</p></div></section>
 </main>
 
 <script>/*__THREE__*/</script>
@@ -116,15 +123,15 @@ const STEPS=[
   do:['귀의 구멍 2개에 LM4UU를 곧게 눌러 넣습니다.','바이스나 평평한 판으로 천천히 누릅니다.','Ø4 샤프트를 꽂아 두 볼부시가 나란한지 봅니다.'],ok:'샤프트가 손으로 부드럽게 미끄러집니다.',warn:'귀의 벽은 1.95 mm입니다. 빡빡하면 구멍을 먼저 넓히세요.'},
  {t:'모터 고정하기',g:'u',at:{motor:[0,0,-60],screws:[0,0,38]},v:[-.95,1.05,215,[16,32,-28]],need:'모터 FIT0522, M3 × 5 낮은 머리 나사 2개',
   do:['모터를 귀 쪽에서 앞으로 밀어 넣습니다. 축이 앞판 구멍으로 나옵니다.','앞에서 M3 나사 2개를 반쯤 조입니다.','모터 면이 판에 붙은 것을 보고 번갈아 끝까지 조입니다.'],ok:'나사 머리가 판 앞면보다 튀어나오지 않습니다.',warn:'웜을 끼우면 나사를 돌릴 수 없으니 반드시 지금 조입니다.'},
- {t:'와셔와 웜 끼우기',g:'u',at:{washer:[0,0,24],worm:[0,0,42]},v:[-.55,1.05,150,[20,32,-6]],need:'M4 얇은 와셔 1개, worm, M3 무두 멈춤나사 1개',
-  do:['웜과 웜휠을 손에 들고 직각으로 맞물려 돌려 봅니다. 거친 곳은 다듬습니다.','모터 축에 와셔를 먼저 끼웁니다.','축의 평평한 면을 웜의 D자 구멍에 맞춰 끼웁니다.','멈춤나사를 축의 평평한 면에 조입니다.'],ok:'웜이 축에서 헛돌거나 앞뒤로 빠지지 않습니다.',warn:'와셔는 아직 사지 않았습니다. 없으면 맞춤만 확인하고 전원은 넣지 않습니다.'},
+ {t:'와셔와 웜 끼우기',g:'u',at:{washer:[0,0,24],worm:[0,0,42],setW:[14,0,42]},v:[-.55,1.05,185,[26,32,2]],need:'M4 얇은 와셔 1개, worm, M3 × 3 무두 멈춤나사 1개, 1.5 mm 육각렌치',
+  do:['웜과 웜휠을 손에 들고 직각으로 맞물려 돌려 봅니다. 거친 곳은 다듬습니다.','모터 축에 와셔를 먼저 끼웁니다.','축의 평평한 면을 웜의 D자 구멍에 맞춰 끼웁니다.','멈춤나사를 축의 평평한 면에 조입니다. 축에 닿은 뒤 조금만 더 돌립니다.'],ok:'웜이 축에서 헛돌거나 앞뒤로 빠지지 않고, 모터 고정판에 닿지 않습니다. 멈춤나사가 웜의 골보다 튀어나오지 않습니다.',warn:'와셔는 아직 사지 않았습니다. 없으면 웜과 판 사이를 1.5 mm 띄워 조립하고, 바퀴를 눌러 굴리거나 전원을 넣는 시험은 와셔를 넣은 뒤에 합니다.'},
  {t:'베어링 끼우기',g:'u',at:{brgB:[-26,0,0],brgC:[26,0,0]},v:[-.62,1.0,150,[20,38,-6]],need:'684ZZ 2개',
   do:['안쪽 판에는 바퀴가 올 쪽에서 베어링을 끼웁니다.','바깥쪽 판에는 바깥 면에서 끼웁니다.','베어링의 바깥 고리만 누릅니다. 안쪽 고리를 누르면 베어링이 상합니다.'],ok:'두 베어링에 Ø4 샤프트가 한 번에 곧게 지나갑니다.'},
- {t:'웜휠 넣기',g:'u',at:{wormwheel:[0,30,0]},v:[-.5,.95,140,[22,38,-2]],need:'wormwheel, M3 무두 멈춤나사 1개',
-  do:['멈춤나사를 웜휠에 살짝만 물려 둡니다.','두 베어링 사이로 웜휠을 위에서 내립니다.','이가 걸리면 웜휠을 조금 돌려 웜의 골에 맞춥니다.'],ok:'웜휠 구멍이 두 베어링 구멍과 일직선입니다.'},
- {t:'바퀴에 허브 맞추기',g:'w',at:{hub:[-26,0,0],wheel:[0,0,0]},v:[-.95,1.1,130,[-3,41,0]],need:'옴니휠 1개, hub, M3 무두 멈춤나사 1개',
-  do:['바퀴에서 볼트 머리의 육각 홈이 보이는 면을 찾습니다. 반대쪽은 너트입니다.','허브의 홈 4개를 볼트 머리 4개에 맞춰 끼웁니다. 추가 나사는 없습니다.','허브 멈춤나사 구멍에 M3 무두 멈춤나사를 살짝 물려 둡니다.'],ok:'허브가 바퀴의 금속판에 닿고, 허브를 돌리면 바퀴가 같이 돕니다. 롤러는 허브에 닿지 않고 돕니다.',warn:'바퀴에 원래 있던 볼트는 풀지 마세요. 바퀴 판 두 장을 묶는 볼트입니다. 홈에 볼트가 안 들어가면 머리 지름과 높이를 잽니다.'},
- {t:'바퀴 축 꽂기',g:'u',at:{hub:[-40,0,0],wheel:[-40,0,0],wspacer:[-17,0,0],axle:[-84,0,0]},v:[-.6,1.05,205,[0,36,-14]],need:'Ø4 샤프트 51.5 mm 1개, 허브를 맞춘 바퀴, wheel_spacer 1개',
+ {t:'웜휠 넣기',g:'u',at:{wormwheel:[0,30,0],setG:[0,46,0]},v:[-.5,.95,215,[20,54,-6]],need:'wormwheel, M3 × 3 무두 멈춤나사 1개',
+  do:['멈춤나사를 웜휠에 살짝만 물려 둡니다.','멈춤나사가 위를 보게 해서 두 베어링 사이로 웜휠을 내립니다. 나사가 아래로 가면 다음에 조일 수 없습니다.','이가 걸리면 웜휠을 조금 돌려 웜의 골에 맞춥니다.'],ok:'웜휠 구멍이 두 베어링 구멍과 일직선입니다.'},
+ {t:'바퀴에 허브 맞추기',g:'w',at:{hub:[-26,0,0],setH:[-26,16,0],wheel:[0,0,0]},v:[-.95,1.1,130,[-3,41,0]],need:'옴니휠 1개, hub, M3 × 3 무두 멈춤나사 1개',
+  do:['바퀴에서 볼트 머리의 육각 홈이 보이는 면을 찾습니다. 반대쪽은 너트입니다.','허브의 홈 4개를 볼트 머리 4개에 맞춰 끼웁니다. 추가 나사는 없습니다.','허브 멈춤나사 구멍에 M3 × 3 무두 멈춤나사를 살짝 물려 둡니다.'],ok:'허브가 바퀴의 금속판에 닿고, 허브를 돌리면 바퀴가 같이 돕니다. 롤러는 허브에 닿지 않고 돕니다.',warn:'바퀴에 원래 있던 볼트는 풀지 마세요. 바퀴 판 두 장을 묶는 볼트입니다. 홈에 볼트가 안 들어가면 머리 지름과 높이를 잽니다.'},
+ {t:'바퀴 축 꽂기',g:'u',at:{hub:[-40,0,0],setH:[-40,0,0],wheel:[-40,0,0],setG:[0,0,0],wspacer:[-17,0,0],axle:[-84,0,0]},v:[-.6,1.05,205,[0,36,-14]],need:'Ø4 샤프트 51.5 mm 1개, 허브를 맞춘 바퀴, wheel_spacer 1개, 1.5 mm 육각렌치',
   do:['자른 끝의 거스러미를 줄로 없애고, 멈춤나사가 닿을 두 곳에 평면을 조금 냅니다.','허브가 바깥쪽을 보게 놓고 허브, 바퀴, wheel_spacer, 안쪽 베어링, 웜휠, 바깥쪽 베어링 순서로 축을 꽂습니다. wheel_spacer는 가는 쪽이 베어링을 봅니다.','허브를 바퀴 쪽으로 밀어 틈을 없앱니다.','축을 돌려 평면을 맞추고 허브와 웜휠의 멈춤나사를 조입니다.'],ok:'축 끝이 바깥쪽 판의 면과 같은 높이이고, 바퀴 롤러와 안쪽 판 사이가 약 1.5 mm 떠 있습니다. 바퀴를 당겨도 허브의 홈에서 빠지지 않습니다.',warn:'바퀴를 손으로 세게 돌리지 마세요. 웜과 모터 감속기가 연결돼 있습니다.'},
  {t:'가이드봉 꽂기',g:'b',at:{base:[0,0,0],rods:[0,40,0]},v:[-.75,1.05,300,[0,26,-32]],need:'base, Ø4 샤프트 42.5 mm 2개',
   do:['봉의 양 끝 거스러미를 없앱니다. 남아 있으면 볼부시 안의 볼이 긁힙니다.','같은 면의 구멍 2개에 봉을 곧게 눌러 꽂습니다. 깊이는 4.5 mm입니다.','뼈대의 가운데 기둥이 아니라 받침 블록을 받치고 누릅니다.'],ok:'받침 면에서 봉 끝까지 38 mm이고, 두 봉이 나란합니다.',warn:'1개 시험에서는 접착제를 쓰지 않습니다.'},
@@ -132,22 +139,24 @@ const STEPS=[
   do:['봉마다 스페이서를 먼저 끼웁니다.','그 위에 스프링을 하나씩 끼웁니다.'],ok:'두 스프링의 윗면 높이가 같습니다.'},
  {t:'유닛 얹기',g:'a',at:{UNIT:[0,48,0]},v:[-.7,1.05,290,[6,32,-30]],need:'8단계까지 조립한 유닛',
   do:['모터의 긴 쪽이 뒷판을 향하게 유닛을 듭니다.','두 볼부시를 두 봉에 동시에 맞추고 곧게 내립니다.','모터선은 뒷판의 홈으로 뺍니다.'],ok:'스프링에 닿을 때까지 걸리는 곳 없이 내려갑니다.',warn:'비스듬히 밀면 볼부시의 볼이 빠질 수 있습니다.'},
- {t:'스토퍼 달기',g:'a',at:{stop:[0,26,0]},v:[-.7,1.0,250,[4,36,-28]],need:'스토퍼 2개 (방식 미정)',
+ {t:'스토퍼 달기',g:'a',at:{stop:[0,26,0]},v:[-.7,1.0,250,[4,36,-28]],need:'스토퍼 2개 (푸시너트 SPN-4 또는 출력한 캡)',
   do:['유닛을 살짝 누른 채 봉 끝에 스토퍼를 답니다.','봉 끝과 스토퍼 바깥 면을 맞춥니다.'],ok:'손을 놓아도 유닛이 봉에서 빠지지 않습니다.',warn:'스토퍼가 없으면 스프링 힘에 유닛이 튀어 나올 수 있습니다. 시험하는 동안 손으로 잡아 주세요.'},
  {t:'눌러서 시험하기',g:'a',at:{},move:1,v:[-.7,1.05,270,[4,32,-28]],need:'자, 휴대폰 카메라',
   do:['바퀴를 기둥 쪽으로 천천히 눌렀다 놓기를 10번 반복합니다.','움직인 거리를 자로 잽니다.','걸리는 위치가 있으면 영상으로 남깁니다.'],ok:'약 5.9 mm 눌리고, 손을 놓으면 스스로 끝까지 돌아옵니다. 이 값은 스프링이 다 눌릴 때까지의 계산값입니다.',warn:'여기까지 통과하면 나머지 유닛 2개 분량(slider, hub, wheel_spacer, worm, wormwheel)과 cover를 준비합니다.'},
- {t:'덮개 씌우기',g:'f',at:{base:[0,0,0],cover:[0,0,120]},v:[-.8,1.05,390,[0,0,-10]],need:'base, cover, M2 나사 6개',
-  do:['시험에 쓴 유닛, 스프링, 스페이서, 가이드봉을 뼈대에서 뺍니다.','덮개를 앞에서 뒤로 씌웁니다. 창 3개가 받침 블록의 세 면과 맞아야 합니다.','뒷판 가장자리를 M2 나사 6개로 고정합니다.'],ok:'창마다 봉 구멍 2개가 가려지지 않고 보입니다.'},
+ {t:'덮개 씌우기',g:'f',at:{base:[0,0,0],cover:[0,0,120],covR:[-16.9,36.3,0]},v:[-.8,1.05,390,[0,0,-10]],need:'base, cover, M2 × 14 나사 3개',
+  do:['시험에 쓴 유닛, 스프링, 스페이서, 가이드봉을 뼈대에서 뺍니다.','덮개를 앞에서 뒤로 씌웁니다. 창 3개가 받침 블록의 세 면과 맞아야 합니다.','뒷판 가장자리를 M2 × 14 나사 3개로 고정합니다. 꼭짓점 쪽 구멍 3개에만 조입니다.','모터선 홈 위에 있는 나머지 구멍 3개는 비워 둡니다. 안쪽에 나사가 물릴 곳이 없습니다.'],ok:'창마다 봉 구멍 2개가 가려지지 않고 보입니다.',warn:'머리가 납작한 나사를 씁니다. 머리가 덮개 밖으로 나오며, 엘보를 지날 때 닿는지는 아직 확인하지 않았습니다.'},
  {t:'봉과 스프링 세 세트',g:'f',at:{rods:[0,40,0],spacer:[0,62,0],spring:[0,80,0]},all:1,v:[-.8,1.05,440,[0,14,-30]],need:'42.5 mm 봉 6개, spacer 6개, 스프링 6개',
   do:['창을 통해 봉 6개를 받침 블록에 꽂습니다. 1개 시험에서 헐거웠다면 접착제를 같이 씁니다.','접착제를 썼다면 굳은 뒤에 진행합니다.','봉마다 스페이서와 스프링을 끼웁니다.'],ok:'봉 6개가 모두 받침 면에서 38 mm 나와 있습니다.'},
  {t:'유닛 세 개 넣기',g:'f',at:{UNIT:[0,60,0],stop:[0,95,0]},all:1,v:[-.8,1.05,520,[0,18,-30]],need:'완성한 유닛 3개, 스토퍼 6개',
   do:['유닛을 창 바깥에서 가운데로 곧게 밀어 넣습니다.','스프링을 누르며 봉 끝에 스토퍼를 답니다.','모터선을 뒷판 홈으로 빼고, 어느 바퀴 선인지 표시합니다.'],ok:'세 바퀴가 각각 덮개에 닿지 않고 눌렸다 돌아옵니다.'},
- {t:'앞판 닫기',g:'f',at:{cap:[0,0,70]},all:1,v:[-.6,1.1,350,[0,0,-30]],need:'front_cap, M2 나사 8개',
-  do:['가운데 기둥 끝에 앞판을 M2 나사 2개로 고정합니다.','덮개 앞 가장자리를 M2 나사 6개로 고정합니다.','배선이 가운데 구멍을 지나는지 봅니다.'],ok:'바퀴 앞끝이 앞판에 닿지 않습니다. 계산상 틈은 약 1 mm입니다.'}];
-const BOM=[['slider','1','3','새 버전인지 1단계에서 확인'],['worm + wormwheel','1세트','3세트','같은 버전끼리 사용'],['hub','1','3','2026-12-30 새 버전. 홈 4개가 있는 것'],['wheel_spacer','1','3','바퀴와 베어링 사이 링'],['spacer','2','6',''],['base','1','1','시험한 것을 그대로 사용'],['front_cap, cover','','각 1','cover는 유닛 시험이 끝난 뒤 출력'],['모터 FIT0522','1','3',''],['옴니휠 38.1 mm','1','3',''],['볼부시 LM4UU','2','6',''],['베어링 684ZZ','2','6',''],['스프링 C202','2','6',''],['Ø4 샤프트 42.5 mm','2','6','가이드봉. 100 mm 하나에서 2개'],['Ø4 샤프트 51.5 mm','1','3','바퀴 축'],['M3 × 5 낮은 머리 나사','2','6','모터 고정'],['M2 나사','','14','덮개 12, 앞판 2'],['M3 무두 멈춤나사 3~4 mm','3','9','허브, 웜, 웜휠. 보유 여부 확인','!'],['M4 얇은 평와셔','1','3','아직 사지 않음. 두께 1.5 mm 미만','!'],['가이드봉 스토퍼','2','6','방식 미정. 두께 2 mm 이하','!']];
+ {t:'앞판 닫기',g:'f',at:{cap:[0,0,70],capS:[0,0,95],covA:[-16.9,36.3,0],covB:[28.3,28.3,0]},all:1,v:[-.6,1.1,400,[8,0,-22]],need:'front_cap, M2 × 8 나사 2개, M2 × 14 나사 3개, M2 × 12 나사 3개',
+  do:['가운데 기둥 끝에 앞판을 M2 × 8 나사 2개로 고정합니다.','덮개 앞 가장자리에서 꼭짓점 쪽 구멍 3개는 M2 × 14로 조입니다.','나머지 구멍 3개는 덮개가 얇아서 M2 × 12로 조입니다.','배선이 가운데 구멍을 지나는지 봅니다.'],ok:'바퀴 앞끝이 앞판에 닿지 않습니다. 계산상 틈은 약 1 mm입니다.'}];
+const BOM=[['slider','1','3','새 버전인지 1단계에서 확인'],['worm + wormwheel','1세트','3세트','같은 버전끼리 사용'],['hub','1','3','2026-12-30 새 버전. 홈 4개가 있는 것'],['wheel_spacer','1','3','바퀴와 베어링 사이 링'],['spacer','2','6',''],['base','1','1','시험한 것을 그대로 사용'],['front_cap, cover','','각 1','cover는 유닛 시험이 끝난 뒤 출력'],['모터 FIT0522','1','3',''],['옴니휠 38.1 mm','1','3',''],['볼부시 LM4UU','2','6',''],['베어링 684ZZ','2','6',''],['스프링 C202','2','6',''],['Ø4 샤프트 42.5 mm','2','6','가이드봉. 100 mm 하나에서 2개'],['Ø4 샤프트 51.5 mm','1','3','바퀴 축'],['M3 × 5 낮은 머리 나사','2','6','모터 고정. <a href="#screws">나사 표</a> 참고'],['M3 × 3 무두 멈춤나사','3','9','웜, 웜휠, 허브. 보유 여부 확인','!'],['M2 나사 × 14, × 12, × 8','','6, 3, 2','덮개와 앞판. 길이별 보유 여부 확인','!'],['M4 얇은 평와셔','1','3','아직 사지 않음. 바깥지름 10~11 mm, 두께 1 mm 이하','!'],['가이드봉 스토퍼','2','6','방식 미정. 후보는 <a href="https://www.navimro.com/p/K53629328/">Ø4 축용 푸시너트 SPN-4</a> 또는 출력한 캡 접착','!']];
+const SCR=[['M3 × 5 낮은 둥근머리','모터를 슬라이더에 고정','6','3','머리 지름 6 mm, 높이 1.7 mm 이하. 더 높으면 웜 쪽에 걸릴 수 있습니다.'],['M3 × 3 무두 멈춤나사','웜 3, 웜휠 3, 허브 3','9','4, 6, 7, 8','1.5 mm 육각렌치. 웜에는 4 mm를 쓰지 않습니다. 튀어나와 웜휠 이에 닿을 수 있습니다.'],['M2 × 14','덮개 뒤 3, 덮개 앞 꼭짓점 쪽 3','6','14, 17','납작한 머리. 덮개 두께가 10 mm인 자리입니다.'],['M2 × 12','덮개 앞 나머지 3','3','17','납작한 머리. 덮개 두께가 약 7~8 mm인 자리입니다.'],['M2 × 8','앞판을 가운데 기둥에 고정','2','17','앞판 두께는 3 mm입니다.']];
+$('scr').innerHTML=SCR.map(r=>`<tr>${['나사','쓰는 곳','개수','단계','메모'].map((l,i)=>`<td data-l="${l}"${i===2?' class="n"':''}>${r[i]}</td>`).join('')}</tr>`).join('');
 $('bom').innerHTML=BOM.map(r=>`<tr><td data-l="부품">${r[0]}</td><td class="n" data-l="1개 시험">${r[1]}</td><td class="n" data-l="전체">${r[2]}</td><td data-l="메모"${r[4]?' class="miss"':''}>${r[3]}</td></tr>`).join('');
 
-const NAMES={slider:'슬라이더',bush:'볼부시 LM4UU',motor:'모터',screws:'M3 나사',washer:'와셔',worm:'웜',brgB:'684ZZ',brgC:'684ZZ',wormwheel:'웜휠',hub:'허브',wspacer:'바퀴 스페이서',wheel:'옴니휠',axle:'바퀴 축',base:'뼈대 base',rods:'가이드봉',spacer:'스페이서',spring:'스프링',UNIT:'바퀴 유닛',stop:'스토퍼',cover:'덮개',cap:'앞판'};
+const NAMES={slider:'슬라이더',bush:'볼부시 LM4UU',motor:'모터',screws:'M3 × 5 나사',setW:'M3 × 3 멈춤나사',setG:'M3 × 3 멈춤나사',setH:'M3 × 3 멈춤나사',covR:'M2 × 14',covA:'M2 × 14',covB:'M2 × 12',capS:'M2 × 8',washer:'와셔',worm:'웜',brgB:'684ZZ',brgC:'684ZZ',wormwheel:'웜휠',hub:'허브',wspacer:'바퀴 스페이서',wheel:'옴니휠',axle:'바퀴 축',base:'뼈대 base',rods:'가이드봉',spacer:'스페이서',spring:'스프링',UNIT:'바퀴 유닛',stop:'스토퍼',cover:'덮개',cap:'앞판'};
 let done=[];try{done=JSON.parse(localStorage.getItem('front-v2-done'))||[]}catch(e){}
 let cur=0,start=0,scene3=null;
 const FIRST_ALL=13;
@@ -187,7 +196,7 @@ async function boot(){
   const probe=document.createElement('i');probe.hidden=true;document.body.append(probe);
   const col=n=>{probe.style.color=`var(--${n})`;const c=getComputedStyle(probe).color.match(/[\d.]+/g).map(Number);return new T.Color(c[0]/255,c[1]/255,c[2]/255)};
   const paint=()=>{M.old.color=col('old');M.ghost.color=col('old');M.neo.color=col('new');M.line.color=col('edge');M.path.color=col('edge');dirty=true};
-  const UNIT=['slider','bush','motor','screws','washer','worm','brgB','brgC','wormwheel','hub','wheel','wspacer','axle'];
+  const UNIT=['slider','bush','motor','screws','washer','worm','brgB','brgC','wormwheel','hub','wheel','wspacer','axle','setW','setG','setH'];
   const SEAT=18,LEN=d=>12+d; // 스페이서 윗면 18, 스프링 길이 = 12 + 변위
   let dirty=true,root=null,movers=[],labels=[],springs=[],units=[];
   const V={a:0,b:1,r:300,t:new T.Vector3()};
@@ -201,23 +210,24 @@ async function boot(){
       par.add(o);if(neo&&off)movers.push({o,off});return o};
     const label=(k,o,par)=>{const el=document.createElement('div');el.className='lab';el.textContent=NAMES[k];box.append(el);
       const c=new T.Vector3();if(k==='spring')c.set(0,28,-41);else if(k==='UNIT')c.set(0,56,0);else G[k].boundingBox.getCenter(c);
-      if(['rods','bush','stop','spacer'].includes(k))c.z=-41;if(k==='rods')c.y=40;if(k==='base')c.set(0,-20,-84);if(k==='cover')c.set(0,-38,-20);if(k==='cap')c.set(0,-30,23);if(k==='screws')c.x=16.5;if(k==='motor')c.z=-55;if(k==='axle')c.x=-14;
+      if(['rods','bush','stop','spacer'].includes(k))c.z=-41;if(k==='rods')c.y=40;if(k==='base')c.set(0,-20,-84);if(k==='cover')c.set(0,-38,-20);if(k==='cap')c.set(0,-30,23);if(k==='screws')c.x=16.5;if(k==='motor')c.z=-55;if(k==='axle')c.x=-14;if(k==='capS')c.set(-5.6,-1.1,25);
       labels.push({el,c,o,par})};
     for(let u=0;u<n;u++){
       const R=new T.Group();R.rotation.z=u*2*Math.PI/3;root.add(R);
       const isNew=k=>k in s.at,fr=k=>born(k)<=cur;
-      if(s.g==='w'){for(const k of['hub','wheel']){const o=put(k,R,isNew(k),s.at[k]);label(k,o,R)}continue}
+      if(s.g==='w'){for(const k of['hub','wheel','setH']){const o=put(k,R,isNew(k),s.at[k]);label(k,o,R)}continue}
       const U=new T.Group();
       const hasUnit=s.g==='u'||s.g==='a'||(s.g==='f'&&cur>=15);
       if(hasUnit){R.add(U);units.push(U);
-        for(const k of UNIT){if(s.g==='u'){if(k==='hub'||k==='wheel'){if(cur<7)continue}else if(!fr(k))continue}
+        for(const k of UNIT){if(s.g==='u'){if(k==='hub'||k==='wheel'||k==='setH'){if(cur<7)continue}else if(!fr(k))continue}
           const nw=isNew(k)||('UNIT'in s.at),o=put(k,U,nw,isNew(k)?s.at[k]:null);if(isNew(k))label(k,o,U)}
         if('UNIT'in s.at){movers.push({o:U,off:s.at.UNIT,unit:1});if(u===0)label('UNIT',U,R)}}
       if(s.g!=='u'){
         const show=k=>s.g==='f'?(cur===13?false:(k==='stop'?cur>=15:true)):fr(k);
         for(const k of['rods','spacer','spring','stop'])if(show(k)){const o=put(k,R,isNew(k),s.at[k]);if(isNew(k)&&u===0)label(k,o,R)}
+        if(s.g==='f'){const c=(k,w)=>{const o=put(k,R,isNew(k),s.at[k]);if(isNew(k)&&u===w)label(k,o,R)};c('covR',0);if(cur===16){c('covA',0);c('covB',1)}}
         if(u===0){{const o=put('base',R,isNew('base')&&cur===8);if(cur===8)label('base',o,R)}
-          if(s.g==='f'){const o=put('cover',R,cur===13,s.at.cover);if(cur===13)label('cover',o,R);if(cur===16){const c=put('cap',R,true,s.at.cap);label('cap',c,R)}}}}
+          if(s.g==='f'){const o=put('cover',R,cur===13,s.at.cover);if(cur===13)label('cover',o,R);if(cur===16){const c=put('cap',R,true,s.at.cap);label('cap',c,R);const q=put('capS',R,true,s.at.capS);label('capS',q,R)}}}}
     }
     for(const m of movers){const a=m.unit?new T.Vector3(0,42,-33):new T.Vector3();const g=new T.BufferGeometry();
       if(!m.unit){m.o.children[0].geometry.computeBoundingBox();m.o.children[0].geometry.boundingBox.getCenter(a);a.add(m.o.children[0].position)}
