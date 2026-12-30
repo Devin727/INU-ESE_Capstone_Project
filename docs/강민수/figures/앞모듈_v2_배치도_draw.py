@@ -81,7 +81,7 @@ def unit_front(ax, a, M=np.eye(2), full=True):
         ax.add_patch(Polygon(P(rc(-3.25, 3.25, SEAT, e)), fc="none", ec=C["spring"], lw=1.4, hatch="----", zorder=4))
     ax.add_patch(Polygon(P(rc(-F.EAR_W, 14, e, e + F.EAR_H)), fc=C["ear"], ec="k", lw=.5, alpha=.8, zorder=4))         # 귀 + 팔 (뒤)
     ax.add_patch(Polygon(P(rc(-WW / 2, WW / 2, a - WR, a + WR)), fc=C["wheel"], ec="k", lw=.9, alpha=.85, zorder=5))
-    ax.add_patch(Polygon(P(rc(-19.5, -11.5, a - 9, a + 9)), fc=C["hub"], ec="k", lw=.6, zorder=5))
+    ax.add_patch(Polygon(P(rc(-19.5, -11.5, a - F.HUB_R, a + F.HUB_R)), fc=C["hub"], ec="k", lw=.6, zorder=5))
     ax.add_patch(Polygon(P(rc(13, 21.5, a - 5, a + 5.05)), fc=C["plate"], ec="k", lw=.6, zorder=5))               # 지지판 B (베어링 1)
     ax.add_patch(Polygon(P(rc(28, 30.5, a - 5, a + 5.05)), fc=C["plate"], ec="k", lw=.6, zorder=5))               # 지지판 C (베어링 1)
     ax.add_patch(Polygon(P(rc(MX - F.WHEEL_B / 2, MX + F.WHEEL_B / 2, a - F.WHEEL_RA, a + F.WHEEL_RA)), fc=C["gear"], ec="k", lw=.6, zorder=5))
@@ -140,8 +140,8 @@ def fig_layout(paths):
     lab(ax, (MX, A_SET - CD - 9), (58, 18), f"모터 FIT0522 Ø25 (길이 방향, 바퀴 뒤)\n바퀴 중심선에서 옆으로 {MX:.0f}")
     lab(ax, (MX, A_SET + 6), (50, 56), f"웜휠 (출력, 모듈 {F.GEAR_M:.1f}, {F.WHEEL_Z}T)")
     lab(ax, (MX + 4, A_SET - CD), (62, 34), "웜 (모터 D축에 직접)")
-    lab(ax, (-15.5, A_SET + 5), (-46, 66), "허브 (M2×4, PCD 12)", ha="right")
-    lab(ax, (17, A_SET + 3), (-6, 76), "지지판 B·C (MF74ZZ 각 1, 베어링 간격 15)", ha="center")
+    lab(ax, (-15.5, A_SET + 5), (-46, 66), "허브 (바퀴 볼트 머리에 맞물림)", ha="right")
+    lab(ax, (17, A_SET + 3), (-6, 76), "지지판 B·C (684ZZ 각 1, 베어링 간격 15)", ha="center")
     lab(ax, (0, 14), (-50, -10), f"가이드봉 Ø4 + 스페이서 {F.SPACER:.0f}\n+ 스프링 C202 (바퀴당 2개, 바퀴 뒤)", ha="right")
     lab(ax, ((F.TRI_RV - 2) * np.cos(np.radians(132)), (F.TRI_RV - 2) * np.sin(np.radians(132))), (-66, 24), "삼각 외피 (진한 회색: z 0 단면\n점선: 모터 구간 z -50)", ha="right")
     lab(ax, (-25, -24), (-66, -40), f"앞·뒷판 Ø{2*F.PLATE_R:.0f} (회색 점선)", ha="right")
@@ -180,8 +180,8 @@ def fig_layout(paths):
           "· 모터 FIT0522: 기어박스 23 + 모터 31 + 엔코더 9, 축 14.5 [도면]\n"
           "· 웜을 D축(장착면 +4.5~14.5)에 직접 → 슬리브·웜 축 없음\n"
           f"· 가이드봉 Ø4 × {F.ROD_TOP - F.ROD_Y0:.1f} (반지름 {F.ROD_Y0}~{F.ROD_TOP:.0f}), 바퀴당 2개, 모두 바퀴 뒤\n"
-          f"· 바퀴 축 Ø4 × 약 {F.AXLE_X1 + 19.5:.0f}, MF74ZZ 2개 / 유닛 (지지판 B·C, 간격 15)\n"
-          f"· 출력 웜기어 1:{F.WHEEL_Z} → 무부하 약 {math.pi * 38.1 * 100 / F.WHEEL_Z / 60:.1f} mm/s [계산]\n"
+          f"· 바퀴 축 Ø4 × 약 {F.AXLE_X1 + 19.5:.0f}, 684ZZ 2개 / 유닛 (지지판 B·C, 간격 15)\n"
+          f"· 출력 웜기어 1:{F.GEAR_RATIO:g} → 무부하 약 {math.pi * 38.1 * 100 / F.GEAR_RATIO / 60:.1f} mm/s [계산]\n"
           f"\n■ 스프링 C202 × 2 / 바퀴 + 스페이서 {F.SPACER:.0f}\n"
           f"· 내경 120 설치: 길이 {spring_len(A_SET):.1f}, 바퀴당 약 {wheel_force(A_SET):.1f} N\n"
           f"· 이음부 Ø123.8: 길이 {spring_len(A_JOINT):.1f}, 약 {wheel_force(A_JOINT):.1f} N\n"
@@ -193,7 +193,7 @@ def fig_layout(paths):
           "   내경 100 엘보는 불통과 (슬라이더 모서리 재설계 필요)\n"
           "· 정적 계산. 실물 엘보 시험으로 확인 필요\n"
           "\n■ 확인·구매가 필요한 것\n"
-          "· 구매: MF74ZZ ×6, 스러스트 와셔 ×3, 봉 끝 스토퍼 ×6\n"
+          "· 구매: 스러스트 와셔 ×3, 봉 끝 스토퍼 ×6\n"
           f"· 가이드봉 {F.ROD_TOP - F.ROD_Y0:.1f} (Ø4 샤프트 절단), 부싱 LM4UU 4×8×12\n"
           "· 웜·웜휠은 출력 (PLA, 그리스)\n"
           "· FIT0522 플러그 방향·길이, 나사 간격\n"
@@ -242,8 +242,8 @@ def fig_unit(path):
     fig.text(.33, .395, "③ 스프링이 움직이는 범위 (모터는 일부만 보임)", fontsize=13)
     fig.text(.755, .9, "■ 유닛 1개의 부품\n\n구매품\n· 옴니휠 NX-14166 ×1\n· 모터 FIT0522 ×1\n"
              f"· 가이드봉 Ø4 ({F.ROD_TOP - F.ROD_Y0:.1f}) ×2, 끝 스토퍼 ×2\n· 리니어 볼부시 LM4UU ×2\n· 스프링 C202 ×2\n"
-             f"· 바퀴 축 Ø4 약 {F.AXLE_X1 + 19.5:.0f}, MF74ZZ ×2\n· 스러스트 와셔 ×1\n\n"
-             "3D 프린팅 (cad/v2/stl)\n· slider: 지지판 B·C·모터 고정판·위 막대·\n   반원 받침·귀 일체\n· hub (M2×4, PCD 12)\n· spacer Ø6.5 × 9 ×2\n· worm, wormwheel (모듈 1.0, 1:16)\n"
+             f"· 바퀴 축 Ø4 약 {F.AXLE_X1 + 19.5:.0f}, 684ZZ ×2\n· 스러스트 와셔 ×1\n\n"
+             f"3D 프린팅 (cad/v2/stl)\n· slider: 지지판 B·C·모터 고정판·안장·\n   귀 블록 일체\n· hub (바퀴 볼트 머리에 맞물림), wheel_spacer\n· spacer Ø6.5 × 9 ×2\n· worm, wormwheel (모듈 1.0, 1:{F.GEAR_RATIO:g})\n"
              "\n■ 움직이는 것 / 고정된 것\n· 움직임: 슬라이더·바퀴·웜기어·모터\n· 고정: 기둥·받침·가이드봉·스토퍼·덮개\n\n"
              "■ v1에서 바뀐 것\n· 슬리브·웜 축·웜 축 베어링 없음\n· 허브 쪽 지지판 없음 → 웜휠 바깥 지지판 C\n   (베어링 간격 15, 웜휠은 두 베어링 사이)\n· 가이드 2개 모두 바퀴 뒤 (v1: 앞뒤)\n"
              "· 모터 옆 오프셋 19 → 25\n· 바퀴 아래 바닥판 없음 (모터 위로 연결)\n\n"

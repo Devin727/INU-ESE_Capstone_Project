@@ -1,14 +1,14 @@
 <?xml version="1.0"?>
 <!-- 앞 모듈 v2 단독 모델 (2026-11-26). CAD: docs/강민수/cad/v2 (front_module_v2.py)
      구조: 몸체(base_link) 에 바퀴 유닛 3개가 120° 간격. 유닛은 가이드봉을 타고 반지름 방향으로 움직이고 (직선 관절 + 스프링),
-           유닛마다 모터 1개가 웜기어(1:16)로 옴니휠 1개를 돌림. 삼각 외피는 몸체에 고정.
+           유닛마다 모터 1개가 웜기어(1:8, 2026-12-21 두 줄 웜)로 옴니휠 1개를 돌림. 삼각 외피는 몸체에 고정.
        base_link ─ u{k}_slide_joint (직선, 스프링) ─ u{k}_slider ─ u{k}_wheel_joint (구동) ─ u{k}_wheel     (k = 0, 1, 2)
      좌표: 앞 = +x (배관 축), 위 = +z. base_link 원점 = 몸체 축 위, 바퀴 축 평면. 유닛 0 의 바퀴가 위, 유닛 k 는 x 축으로 120k° 돈 자리.
            몸체는 x -85.5 ~ +23 mm (뒤가 김).
      자동 생성 파일: cad_params.xacro (치수·스프링·질량·관성), meshes/*.stl (보이는 모양) = docs/강민수/cad/v2/urdf_export.py 가 만듦.
      [CAD 값] 치수, 행정, 스프링 길이 관계, 출력 부품 부피
      [판매 표기] 모터 96 g, 바퀴 28 g, 모터 스톨 6.5 kg·cm · 무부하 100 rpm, C202 자유 길이·하중
-     [추정] 출력 부품 밀도(속 100 %), 웜 효율 0.35, 마찰계수, 직선 관절 감쇠, 충돌체 단순화 (아래 주석)
+     [추정] 출력 부품 밀도(속 100 %), 웜 효율 0.51, 마찰계수, 직선 관절 감쇠, 충돌체 단순화 (아래 주석)
      [모델에 없는 것] 웜의 역구동 잠김 (감쇠로만 흉내), 옴니휠 롤러 (방향별 마찰로 대신), 보드·전선·나사, 뒤 마디와 관절.
        바퀴 3개가 한 단면에 있어 이 모듈만으로는 앞뒤 기울기(피치·요)를 못 잡는다. 실물은 뒤 마디가 잡을 자리 (미설계).
        직관 주행 시험용으로 rear_support:=true (시뮬 전용 임시 뒤 받침) 를 둘 수 있다. 기본은 꺼짐.
@@ -22,8 +22,8 @@
   <xacro:arg name="wheel_shape" default="cylinder"/>   <!-- cylinder (바퀴 폭 23 mm 의 가장자리가 벽에 닿음) | sphere -->
   <xacro:arg name="rear_support" default="false"/>     <!-- true = 시뮬 전용 임시 뒤 받침 (아래 "임시 뒤 받침"). 실물 설계에 없는 것 -->
   <xacro:arg name="rear_gap" default="0.001"/>         <!-- 임시 뒤 받침 끝과 배관 벽의 틈 [m] -->
-  <xacro:arg name="motor_stall" default="3.57"/>       <!-- 바퀴 축 기준 스톨 토크 [N·m] = 0.637 x 16 x 효율 0.35 [추정]. robot.yaml 과 같게 -->
-  <xacro:arg name="motor_no_load" default="0.654"/>    <!-- 바퀴 축 기준 무부하 속도 [rad/s] = 100 rpm / 16 (약 12.5 mm/s). robot.yaml 과 같게 -->
+  <xacro:arg name="motor_stall" default="2.60"/>       <!-- 바퀴 축 기준 스톨 토크 [N·m] = 0.637 x 8 x 효율 0.51 [추정]. robot.yaml 과 같게 -->
+  <xacro:arg name="motor_no_load" default="1.309"/>    <!-- 바퀴 축 기준 무부하 속도 [rad/s] = 100 rpm / 8 (약 24.9 mm/s). robot.yaml 과 같게 -->
   <xacro:include filename="$(find pipe_robot_sim)/models/common/common.xacro"/>
   <xacro:include filename="$(find pipe_robot_sim)/models/front_v2/cad_params.xacro"/>
   <xacro:property name="mesh" value="file://$(find pipe_robot_sim)/models/front_v2/meshes"/>

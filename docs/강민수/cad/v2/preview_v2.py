@@ -15,7 +15,7 @@ for f in ("C:/Windows/Fonts/malgun.ttf", "/usr/share/fonts/opentype/noto/NotoSan
     except Exception: pass
 OUT = pathlib.Path(__file__).resolve().parent / "preview"; OUT.mkdir(exist_ok=True)
 LIGHT = np.array([0.35, -0.55, 0.75]); LIGHT = LIGHT / np.linalg.norm(LIGHT)
-COL = dict(slider="#7fb3e6", hub="#e2d6a8", wheel="#3f6fb5", wormwheel="#c9a227", worm="#c9a227", axle="#555555", bearing="#888888",
+COL = dict(slider="#7fb3e6", hub="#e2d6a8", wheel_spacer="#e2d6a8", wheel="#3f6fb5", wormwheel="#c9a227", worm="#c9a227", axle="#555555", bearing="#888888",
            bushing="#999999", motor="#b9c0c9", plug="#8fd19e", base="#6d7785", front_cap="#a9b1bb", petal="#d0d5db", rods="#333333", spacer="#c8a2c8")
 
 def tris(wp, tol=0.25):
@@ -42,7 +42,7 @@ if __name__ == "__main__":
     P = {n: f() for n, f in F.PRINT.items()}; mv = F.bought_moving()
     U = F.unit_parts(P, mv); U["worm"] = F.worm(); U["wormwheel"] = F.wormwheel()     # 실제 이 형상
     render([(U["worm"], COL["worm"], 1), (U["wormwheel"], "#d8b84a", 1)], OUT / "웜기어.png",
-           f"출력 웜기어 (모듈 {F.GEAR_M:.1f}, 1:{F.WHEEL_Z}, 축간 {F.CD:.0f})", elev=20, azim=-50, size=(7, 6))
+           f"출력 웜기어 (모듈 {F.GEAR_M:.1f}, 1:{F.GEAR_RATIO:g}, 축간 {F.CD:.0f})", elev=20, azim=-50, size=(7, 6))
     for old in ("덮개_조각.png",):                                  # 이전 3조각 덮개 그림 정리
         if (OUT / old).exists(): (OUT / old).unlink()
     inner = [(P["base"], COL["base"], 1)]

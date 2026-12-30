@@ -33,7 +33,7 @@ if __name__ == "__main__":
     P = {n: f() for n, f in F.PRINT.items()}; B = F.bought_moving()
     sp = P["spacer"].union(P["spacer"].translate((0, 0, F.GUIDE_Z[1] - F.GUIDE_Z[0])))
     shapes = dict(base=P["base"], front_cap=P["front_cap"], cover=P["cover"], rods=F.rods_unit(), spacer=sp,
-                  slider=P["slider"], hub=P["hub"], wheel=B["wheel"], wormwheel=F.wormwheel(), worm=F.worm(), axle=B["axle"],
+                  slider=P["slider"], hub=P["hub"], wheel_spacer=P["wheel_spacer"], wheel=B["wheel"], wormwheel=F.wormwheel(), worm=F.worm(), axle=B["axle"],
                   bearingB=bearing(13, 15.5, 12.4, 13), bearingC=bearing(28, 30.5, 30.5, 31.1), bushing=B["bushing"],
                   motor=B["motor"], plug=B["plug"])
     parts = {}
@@ -41,7 +41,7 @@ if __name__ == "__main__":
         parts[n] = mesh(s); print(f"{n}: 꼭짓점 {parts[n]['nv']}, 삼각형 {parts[n]['nt']}", flush=True)
     consts = dict(scale=SCALE, A0=F.A0, WR=F.WR, MX=F.MX, MY=F.MY, seat=F.SEAT_Y, spacer=F.SPACER, earOff=F.EAR_OFF, guideZ=list(F.GUIDE_Z),
                   zFront=F.Z_FRONT, zRear=F.Z_REAR, dMin=F.D_MIN, dMax=F.D_MAX, dSolid=F.D_SOLID, coverFlat=F.TRI_D, coverR=F.TRI_RV,
-                  length=F.Z_FRONT - F.Z_REAR, ratio=F.WHEEL_Z, springK=1.41, springFree=16.0, springMin=F.C202_LMIN)
+                  length=F.Z_FRONT - F.Z_REAR, ratio=F.GEAR_RATIO, springK=1.41, springFree=16.0, springMin=F.C202_LMIN)
     data = json.dumps(dict(parts=parts, c=consts), ensure_ascii=False, separators=(",", ":"))
     try:
         req = urllib.request.Request(THREE_URL, headers={"User-Agent": "Mozilla/5.0"})
