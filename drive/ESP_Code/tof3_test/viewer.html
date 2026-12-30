@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ToF 3개 보기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#303030;color:#f1f1ee;font:16px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px;background:#1f1f1f}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border:0;background:#f1f1ee;color:#1b1b1b;cursor:pointer}
+.dir{background:#454545;min-width:104px}
+:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+#state{margin:0;flex:1 1 240px}#state.demo{color:#ffd84a;font-weight:700}
+#box{flex:1;min-height:300px;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+</style>
+</head>
+<body>
+<header><button id="usb" type="button">USB 연결</button><button class="dir" type="button"></button><button class="dir" type="button"></button><button class="dir" type="button"></button><p id="state" role="status"></p></header>
+<div id="box"><canvas id="view" tabindex="0" role="img" aria-label="센서 세 개의 측정점을 3D 공간에 그린 화면. 끌면 돌아가고 휠로 확대한다."></canvas></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+let timer=0,port=null,reader=null;
+const say=(t,demo)=>{$('state').textContent=t;$('state').className=demo?'demo':''};
+// 펌웨어 출력: "S1 52 mm | S2 끊김 | S3 범위밖(7)"
+const parse=l=>{const m=/S1 (.+?) \| S2 (.+?) \| S3 (.+?)\s*$/.exec(l);return m&&m.slice(1)};
+// ---- 3D 화면. 단위 mm, x 빨강 · y 초록 · z 파랑 ----
+const cv=$('view'),g=cv.getContext('2d'),COL=['#5db4ff','#ff9152','#3fd0a4'],HALF=12.5*Math.PI/180,KEEP=15;
+// 센서는 y 방향 50 mm 간격으로 그린다(표시용). 방향은 버튼으로 고르고 브라우저에 저장한다.
+const DIR=[['앞',[1,0,0]],['왼쪽',[0,1,0]],['뒤',[-1,0,0]],['오른쪽',[0,-1,0]],['위',[0,0,1]],['아래',[0,0,-1]]],POS=[[0,50,0],[0,0,0],[0,-50,0]];
+let face=[0,0,0];try{const s=JSON.parse(localStorage.getItem('tof3-dir'));if(Array.isArray(s)&&s.length===3&&s.every(n=>DIR[n]))face=s}catch(e){}
+let yaw=-1.2,pitch=.75,zoom=1.6,now=['','',''],trail=[[],[],[]];
+const add=(a,b,k)=>a.map((v,i)=>v+b[i]*k);
+function draw(){
+  const r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
+  g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),D=900,F=Math.min(W,H)*1.9*zoom;
+  const P=([x,y,z])=>{const f=x*cy+y*sy,h=-x*sy+y*cy,k=F/Math.max(60,D-(f*cp+z*sp));return[W/2+h*k,H/2-(z*cp-f*sp)*k]};
+  const line=(a,b,c,w)=>{const p=P(a),q=P(b);g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()};
+  for(let i=-200;i<=200;i+=50){line([i,-200,0],[i,200,0],'#6b6b6b',1);line([-200,i,0],[200,i,0],'#6b6b6b',1)}
+  line([0,0,0],[40,0,0],'#ff4d4d',4);line([0,0,0],[0,40,0],'#4dd94d',4);line([0,0,0],[0,0,40],'#5a7dff',4);
+  const S=face.map((n,i)=>({p:POS[i],d:DIR[n][1]})),labels=[];
+  S.forEach(({p,d},i)=>{
+    const m=/^(\d+) mm$/.exec(now[i]),c=COL[i],dist=m?+m[1]:0;
+    // d 에 수직인 두 축
+    const u=d[0]?[0,1,0]:[1,0,0],v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]];
+    if(m){
+      const R=dist*Math.tan(HALF),o=add(p,d,dist),rim=[];
+      for(let k=0;k<32;k++){const a=k/16*Math.PI;rim.push(P(add(add(o,u,R*Math.cos(a)),v,R*Math.sin(a))))}
+      // 원뿔의 윤곽 = 꼭짓점과 밑면 원의 볼록 껍질
+      const pts=[P(p),...rim].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=L=>{const h=[];for(const q of L){while(h.length>1){const[a,b]=h.slice(-2);if((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])<=0)h.pop();else break}h.push(q)}h.pop();return h};
+      g.fillStyle=c;g.globalAlpha=.22;g.beginPath();[...half(pts),...half(pts.reverse())].forEach(q=>g.lineTo(...q));g.fill();
+      g.globalAlpha=.8;g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();rim.forEach(q=>g.lineTo(...q));g.closePath();g.stroke();g.globalAlpha=1;
+      line(p,o,c,1.5);
+    }else{g.setLineDash([4,6]);line(p,add(p,d,60),'#a8a8a8',1.5);g.setLineDash([])}
+    trail[i].forEach((t,k)=>{const q=P(add(p,d,t));g.globalAlpha=.15+.5*(k+1)/trail[i].length;g.fillStyle=c;g.fillRect(q[0]-3,q[1]-3,6,6)});g.globalAlpha=1;
+    const q=P(p);g.fillStyle='#f1f1ee';g.fillRect(q[0]-4,q[1]-4,8,8);
+    const e=P(add(p,d,m?dist:60));if(m){g.fillStyle=c;g.fillRect(e[0]-6,e[1]-6,12,12)}
+    labels.push([`S${i+1} ${now[i].replace(/\(.*/,'')}`,e,m?c:'#d0d0d0']);
+  });
+  g.font='700 20px "IBM Plex Sans KR","Malgun Gothic",sans-serif';g.textBaseline='middle';
+  const used=[];
+  for(const[s,e,c]of labels){const w=g.measureText(s).width;let x=e[0]+14,y=e[1];if(e[0]<W/2-5||x+w+8>W)x=e[0]-w-20;x=Math.max(8,Math.min(W-w-8,x));y=Math.max(18,Math.min(H-18,y));
+    while(used.some(a=>Math.abs(a[1]-y)<30&&x<a[0]+a[2]+12&&a[0]<x+w+12))y+=30;used.push([x,y,w]);
+    g.fillStyle='#1f1f1fd9';g.fillRect(x-6,y-15,w+12,30);g.fillStyle=c;g.fillText(s,x,y+1)}
+  g.font='14px "IBM Plex Sans KR","Malgun Gothic",sans-serif';g.fillStyle='#c8c8c8';g.fillText('격자 한 칸 50 mm',14,H-16);
+}
+const show=v=>{now=v;v.forEach((t,i)=>{const m=/^(\d+) mm$/.exec(t);if(m){trail[i].push(+m[1]);if(trail[i].length>KEEP)trail[i].shift()}else trail[i]=[]});draw()};
+const btn=[...document.querySelectorAll('.dir')],name=i=>{btn[i].textContent=`S${i+1} ${DIR[face[i]][0]}`;btn[i].setAttribute('aria-label',`S${i+1} 방향 ${DIR[face[i]][0]}, 누르면 바뀜`)};
+btn.forEach((b,i)=>{b.style.color=COL[i];name(i);b.onclick=()=>{face[i]=(face[i]+1)%DIR.length;name(i);draw();try{localStorage.setItem('tof3-dir',JSON.stringify(face))}catch(e){}}});
+const turn=(a,b)=>{yaw+=a;pitch=Math.max(-1.5,Math.min(1.5,pitch+b));draw()},scale=k=>{zoom=Math.max(.4,Math.min(4,zoom*k));draw()};
+const held=new Map();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);held.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{const a=held.get(e.pointerId);if(!a)return;const b=[e.clientX,e.clientY];
+  if(held.size===1)turn((a[0]-b[0])*.008,(b[1]-a[1])*.008);
+  else{const o=[...held].find(([k])=>k!==e.pointerId)[1],l=q=>Math.hypot(q[0]-o[0],q[1]-o[1])||1;scale(l(b)/l(a))}
+  held.set(e.pointerId,b)};
+cv.onpointerup=cv.onpointercancel=e=>held.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))},{passive:false});
+cv.onkeydown=e=>{const k={ArrowLeft:[.1,0],ArrowRight:[-.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){e.preventDefault();turn(...k)}else if(e.key==='+'||e.key==='=')scale(1.15);else if(e.key==='-')scale(1/1.15)};
+new ResizeObserver(draw).observe($('box'));document.fonts?.ready.then(draw);draw();
+const stop=()=>{clearInterval(timer);timer=0};
+
+// 로그를 붙여넣으면 0.2초 간격으로 재생한다.
+addEventListener('paste',e=>{const L=(e.clipboardData?.getData('text')||'').split(/\r?\n/).map(parse).filter(Boolean);
+  if(port)return;if(!L.length){say('붙여넣은 글에 센서 값이 없습니다.');return}
+  stop();trail=[[],[],[]];let i=0;const next=()=>{show(L[i++]);say(`붙여넣은 로그 ${i} / ${L.length}`);if(i>=L.length)stop()};timer=setInterval(next,200);next()});
+
+// 실시간: Web Serial 은 Chrome·Edge 에서 이 파일을 직접 열었을 때만 쓸 수 있다.
+const usable='serial'in navigator&&(!document.featurePolicy||document.featurePolicy.allowsFeature('serial'));
+if(!usable)$('usb').hidden=true;
+async function close(){const p=port,r=reader;port=reader=null;$('usb').textContent='USB 연결';try{await r?.cancel()}catch(e){}try{r?.releaseLock()}catch(e){}try{await p?.close()}catch(e){}}
+$('usb').onclick=async()=>{
+  if(port){await close();say('연결을 끊었습니다.');return}
+  let p;try{p=await navigator.serial.requestPort();await p.open({baudRate:115200})}
+  catch(e){say(e.name==='NotFoundError'?'포트를 고르지 않았습니다.':'포트를 열지 못했습니다. 시리얼 모니터를 닫고 다시 누르세요.');return}
+  stop();port=p;$('usb').textContent='연결 끊기';show(['값 없음','값 없음','값 없음']);say('센서 값을 기다리는 중입니다.');
+  try{await p.setSignals({dataTerminalReady:false,requestToSend:false})}catch(e){}
+  const dec=new TextDecoder();let rest='',err=-1e9,lost=false;
+  try{reader=p.readable.getReader();
+    for(;;){const{value,done}=await reader.read();if(done)break;
+      rest+=dec.decode(value,{stream:true});const L=rest.split(/\r?\n/);rest=L.pop().slice(-500);
+      for(const l of L){const v=parse(l);if(v){show(v);if(performance.now()-err>5000)say('실시간')}else if(l.startsWith('ERR')){err=performance.now();say(l)}}}
+  }catch(e){lost=port===p}
+  if(port===p)await close();if(lost)say('연결이 끊겼습니다. USB 선을 확인하세요.')
+};
+
+let t=0;const demo=()=>{t+=.2;show([0,1,2].map(i=>Math.round([60,95,130][i]+[25,35,30][i]*Math.sin(t*(.7+i*.2)+i))+' mm'))};
+demo();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(demo,200);
+say(usable?'예시 값입니다. USB를 연결하면 실제 값이 나옵니다.':'예시 값입니다. 시리얼 로그를 복사해 여기에 붙여넣으면(Ctrl+V) 실제 값이 나옵니다.',true);
+}
+</script>
+</body>
+</html>
